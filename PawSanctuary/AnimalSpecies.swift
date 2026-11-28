@@ -2836,3 +2836,12 @@ func energyPackCrates(_ product: IAPProduct) -> [KibbleCrateSize] {
     default:            return []
     }
 }
+
+// MARK: - Card trading (Q23)
+
+/// Card trading ships switched off (owner Q23 (b), 28 Nov 2026): no trading UI, no Game
+/// Center sign-in from the card album, no CloudKit call, no send, fetch or claim.
+/// Before setting this to `true`: declare the data a trade stores (both players' Game
+/// Center id and display name), lock down the `CardTrade` security roles and test with
+/// two iCloud accounts (see the setup notes at the top of `CardTrading.swift`).
+let cardTradingEnabled = false

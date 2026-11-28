@@ -3,6 +3,7 @@
 //  PawSanctuary
 //
 //  Card album, pack opening, star shop, duplicate trading, and trade inbox.
+//  Trading and the inbox are hidden while `cardTradingEnabled` is false (Q23).
 //
 
 import SwiftUI
@@ -26,6 +27,10 @@ struct CardAlbumView: View {
         case albums    = "Albums"
         case dupes     = "Duplicates"
         case inbox     = "Inbox"
+
+        static func visible(tradingEnabled: Bool) -> [AlbumTab] {
+            tradingEnabled ? allCases : allCases.filter { $0 != .inbox }
+        }
 
         var sfSymbol: String {
             switch self { case .albums: return "rectangle.stack.fill"
@@ -86,11 +91,25 @@ struct CardAlbumView: View {
         }
     }
 
+    // MARK: Copy that depends on trading (Q23)
+
+    static func duplicatesSubtitle(tradingEnabled: Bool) -> String {
+        tradingEnabled
+            ? "Cards you own more than once. Send to friends or convert to Stars."
+            : "Cards you own more than once. Convert them to Stars."
+    }
+
+    static func emptyDuplicatesMessage(tradingEnabled: Bool) -> String {
+        tradingEnabled
+            ? "Open more packs to collect duplicates and earn Stars or trade with friends."
+            : "Open more packs to collect duplicates and turn them into Stars."
+    }
+
     // MARK: Tab bar
 
     private var tabBar: some View {
         HStack(spacing: 0) {
-            ForEach(AlbumTab.allCases, id: \.rawValue) { tab in
+            ForEach(AlbumTab.visible(tradingEnabled: viewModel.isCardTradingEnabled), id: \.rawValue) { tab in
                 let isSelected = selectedTab == tab
                 Button {
                     withAnimation(.easeInOut(duration: 0.2)) { selectedTab = tab }
@@ -279,6 +298,7 @@ struct CardAlbumView: View {
                         DuplicateCardTile(
                             definition: item.definition,
                             extraCount: item.extraCount,
+                            showsSend: viewModel.isCardTradingEnabled,
                             canSend: viewModel.gcIsAuthenticated && viewModel.remainingDailyTrades > 0,
                             onSend: {
                                 tradeTargetCardID = item.definition.id
@@ -297,7 +317,7 @@ struct CardAlbumView: View {
                 Text("Duplicate Cards")
                     .font(.title3.bold())
                     .foregroundColor(Color(red: 0.35, green: 0.25, blue: 0.55))
-                Text("Cards you own more than once. Send to friends or convert to Stars.")
+                Text(Self.duplicatesSubtitle(tradingEnabled: viewModel.isCardTradingEnabled))
                     .font(.caption).foregroundColor(.secondary)
             }
             Spacer()
@@ -328,7 +348,7 @@ struct CardAlbumView: View {
                 .foregroundColor(.secondary.opacity(0.5))
             Text("No duplicates yet")
                 .font(.subheadline).foregroundColor(.secondary)
-            Text("Open more packs to collect duplicates and earn Stars or trade with friends.")
+            Text(Self.emptyDuplicatesMessage(tradingEnabled: viewModel.isCardTradingEnabled))
                 .font(.caption).foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
         }
@@ -439,6 +459,7 @@ struct CardAlbumView: View {
 private struct DuplicateCardTile: View {
     let definition: CardDefinition
     let extraCount: Int
+    let showsSend: Bool
     let canSend: Bool
     let onSend: () -> Void
 
@@ -475,17 +496,19 @@ private struct DuplicateCardTile: View {
                 .lineLimit(2)
 
             // Send button
-            Button(action: onSend) {
-                HStack(spacing: 3) {
-                    Image(systemName: "paperplane.fill").font(.system(size: 8))
-                    Text("Send").font(.system(size: 9, weight: .bold))
+            if showsSend {
+                Button(action: onSend) {
+                    HStack(spacing: 3) {
+                        Image(systemName: "paperplane.fill").font(.system(size: 8))
+                        Text("Send").font(.system(size: 9, weight: .bold))
+                    }
+                    .foregroundColor(canSend ? Color(red: 0.30, green: 0.50, blue: 0.75) : .secondary)
+                    .padding(.horizontal, 8).padding(.vertical, 4)
+                    .background(Capsule()
+                        .fill(canSend ? Color(red: 0.30, green: 0.50, blue: 0.75).opacity(0.12) : Color.gray.opacity(0.08)))
                 }
-                .foregroundColor(canSend ? Color(red: 0.30, green: 0.50, blue: 0.75) : .secondary)
-                .padding(.horizontal, 8).padding(.vertical, 4)
-                .background(Capsule()
-                    .fill(canSend ? Color(red: 0.30, green: 0.50, blue: 0.75).opacity(0.12) : Color.gray.opacity(0.08)))
+                .disabled(!canSend)
             }
-            .disabled(!canSend)
         }
     }
 }
