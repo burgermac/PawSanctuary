@@ -139,7 +139,8 @@ final class EventPinLifecycleTests: XCTestCase {
         }
 
         XCTAssertNil(try savedState(of: vm).kibbleDrive)
-        XCTAssertTrue(vm.eventPins.isEmpty)
+        XCTAssertNil(vm.eventPins[longEnded.id],
+                     "pruned; other events running that day are still pinned")
     }
 
     func testAPinnedDriveStillRunningByItsPinIsKept() throws {
