@@ -94,7 +94,7 @@ Status key: **ready** (can start now) · **spec first** · **blocked** (names wh
 
 ### Not converging
 
-Competitive events (row 18, deferred 13 Aug), out-of-app loyalty web surface (row 19, needs a backend), engine and downloaded logic (row 21), telemetry and remote tuning (row 12, the owner's privacy decision).
+Competitive events (row 18, deferred 13 Aug), out-of-app loyalty web surface (row 19, needs a backend), engine and downloaded logic (row 21), automatic telemetry and remote tuning (row 12, decided 25 Nov 2026: player-initiated play stats sending only).
 
 ## Suggested order
 
