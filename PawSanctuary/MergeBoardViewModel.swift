@@ -286,6 +286,12 @@ class MergeBoardViewModel {
 
     // Game Center state (not persisted — re-derived each launch)
     var gcIsAuthenticated = false
+    /// Q23: starts from `cardTradingEnabled`; settable so tests can run both states.
+    @ObservationIgnored var isCardTradingEnabled = cardTradingEnabled
+    /// Seam so tests can see whether sign-in is asked for without calling GameKit.
+    @ObservationIgnored var gameCenterAuthenticator: (@escaping (String, String) -> Void) -> Void = { onAuthenticated in
+        authenticateGameCenter(onAuthenticated: onAuthenticated)
+    }
     var gcLocalPlayerID = ""
     var gcLocalPlayerAlias = ""
     var gcFriends: [GameCenterFriend] = []
@@ -1125,11 +1131,12 @@ class MergeBoardViewModel {
     private var didAttemptGameCenterAuth = false
 
     /// Call when a screen that actually needs Game Center (currently: Card Album)
-    /// appears. Idempotent — only the first call does anything.
+    /// appears. Idempotent — only the first call does anything. Does nothing while
+    /// card trading is switched off, because trading is all the album needs it for.
     func ensureGameCenterAuthenticated() {
-        guard !didAttemptGameCenterAuth else { return }
+        guard isCardTradingEnabled, !didAttemptGameCenterAuth else { return }
         didAttemptGameCenterAuth = true
-        authenticateGameCenter { [weak self] playerID, alias in
+        gameCenterAuthenticator { [weak self] playerID, alias in
             self?.gcIsAuthenticated  = true
             self?.gcLocalPlayerID    = playerID
             self?.gcLocalPlayerAlias = alias
@@ -3655,6 +3662,7 @@ class MergeBoardViewModel {
     }
 
     func sendDuplicateCard(_ cardID: String, to friend: GameCenterFriend) {
+        guard isCardTradingEnabled else { return }
         rollOverCardSendDayIfNeeded()
         guard cardInventory[cardID, default: 0] > 1 else { return }
         guard remainingDailyTrades > 0, gcIsAuthenticated else { return }
@@ -3686,6 +3694,8 @@ class MergeBoardViewModel {
     }
 
     func claimIncomingTrade(_ trade: CardTrade) {
+        // Off: a stored trade stays exactly as it is, for the day trading is turned on.
+        guard isCardTradingEnabled else { return }
         guard let idx = pendingIncomingTrades.firstIndex(where: { $0.id == trade.id }) else { return }
         guard !claimedTradeIDs.contains(trade.id) else {
             // Already granted locally — the CloudKit record must still be
@@ -3732,7 +3742,7 @@ class MergeBoardViewModel {
     }
 
     func refreshIncomingTrades() async {
-        guard gcIsAuthenticated, !isRefreshingIncomingTrades else { return }
+        guard isCardTradingEnabled, gcIsAuthenticated, !isRefreshingIncomingTrades else { return }
         isRefreshingIncomingTrades = true
         defer { isRefreshingIncomingTrades = false }
         // The public CloudKit database lets any authenticated iCloud user write a
@@ -3772,7 +3782,7 @@ class MergeBoardViewModel {
     /// Picks up the `.claimed` transition a recipient wrote via `markClaimed` so the
     /// sender's "Sent" list reflects reality instead of showing "Pending" forever.
     func refreshOutgoingTrades() async {
-        guard gcIsAuthenticated else { return }
+        guard isCardTradingEnabled, gcIsAuthenticated else { return }
         let fetched = await CardTradeBackend.fetchOutgoing(for: gcLocalPlayerID)
         guard !fetched.isEmpty else { return }
         // Built with a merge closure rather than uniqueKeysWithValues: a duplicate id in
@@ -3794,7 +3804,7 @@ class MergeBoardViewModel {
         // manual Refresh button, and FriendPickerSheet's own .task can all
         // call this concurrently — without this, two overlapping GKLocalPlayer
         // friend-list fetches would race to overwrite gcFriends.
-        guard !gcIsLoadingFriends else { return }
+        guard isCardTradingEnabled, !gcIsLoadingFriends else { return }
         gcIsLoadingFriends = true
         gcFriends = await loadGameCenterFriends()
         gcIsLoadingFriends = false
