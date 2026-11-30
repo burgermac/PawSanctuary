@@ -10,6 +10,13 @@ struct MergeGameApp: App {
 
     @Environment(\.scenePhase) private var scenePhase
 
+    /// The event catalog is installed here because `MergeBoardViewModel` is
+    /// built with the first view, and its `ProgressTrack` keeps the tables it
+    /// finds then (Spec_RemoteEventData.md §5.4).
+    init() {
+        EventCatalogLoader.installAtLaunch()
+    }
+
     var body: some Scene {
         WindowGroup {
             MergeBoardView()

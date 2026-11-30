@@ -2748,6 +2748,12 @@ let rareCardOffersPerDay = 3
 // file that breaks any of them is rejected whole (Q6). Kept here, not in the
 // file, so a bad or hostile file cannot loosen them.
 
+/// The event file revision this build's compiled calendar already includes. A
+/// cached file is used only if its `revision` is higher (§5.2). 0 while no
+/// file has been published; raise it when the compiled calendar takes in a
+/// published file's changes.
+let compiledCatalogRevision = 0
+
 /// V1: largest accepted file, in bytes (256 KB).
 let remoteEventFileMaxBytes = 262_144
 

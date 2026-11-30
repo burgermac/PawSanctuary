@@ -480,7 +480,7 @@ enum GameStore {
     /// never earned reads as a broken migration, and costs real time to rule
     /// out. This project verifies features by playing them on screen, so a
     /// test run and a manual check could not coexist.
-    private static var isRunningUnderTests: Bool {
+    static var isRunningUnderTests: Bool {
         NSClassFromString("XCTestCase") != nil
     }
 
@@ -503,6 +503,10 @@ enum GameStore {
     /// Internal (not private) so unit tests can plant/inspect files.
     static var mainFileURL:   URL { folderURL.appendingPathComponent("gameState.json") }
     static var backupFileURL: URL { folderURL.appendingPathComponent("gameState.backup.json") }
+    /// The downloaded event file's cache, beside the save and not in `Caches/`,
+    /// which iOS may purge (Spec_RemoteEventData.md §5.4). Not part of the
+    /// save: `clear()` leaves it alone.
+    static var eventCatalogCacheURL: URL { folderURL.appendingPathComponent("eventCatalog.json") }
 
     /// True only when the iCloud KVS entitlement is provisioned *and* the user
     /// is signed into iCloud. Accessing NSUbiquitousKeyValueStore.default without
@@ -646,6 +650,19 @@ enum GameStore {
             Task.detached(priority: .utility) { writeCloud(data) }
         }
         return chosen
+    }
+
+    /// The `eventPins` of the save `load()` would choose, for the launch
+    /// catalog, which has to be built before the view model that loads the
+    /// save (`EventCatalogLoader`). Read-only: it writes, restores and syncs
+    /// nothing, so `load()` still does its own recovery afterwards.
+    static func peekEventPins() -> [String: EventPin] {
+        let localState = readValid(try? Data(contentsOf: mainFileURL))
+            ?? readValid(try? Data(contentsOf: backupFileURL))
+        let cloudState = isCloudAvailable
+            ? readValid(NSUbiquitousKeyValueStore.default.data(forKey: cloudKey))
+            : nil
+        return mostRecent(localState, cloudState)?.eventPins ?? [:]
     }
 
     /// Wipes every persisted copy (local file, backup, iCloud).

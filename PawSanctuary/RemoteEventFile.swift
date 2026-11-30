@@ -7,11 +7,11 @@
 //  colour parsing, and conversion of a valid file into the definition types
 //  the registries already use.
 //
-//  Pure: no network, no file system, no saved state. Nothing in the game calls
-//  this yet. The merge over the compiled calendar, pins and tombstone timing
-//  (V10) are task 7.2.4; reading the cached file, `minAppBuild` and the
-//  `revision > compiledCatalogRevision` rule are 7.2.5; the signature check
-//  in V1 is 7.2.6.
+//  Pure: no network, no file system, no saved state. The merge over the
+//  compiled calendar, pins and tombstone timing (V10) are in
+//  `EventCatalogMerge.swift`; reading the cached file, `minAppBuild` and the
+//  `revision > compiledCatalogRevision` rule are in `EventCatalogLoader.swift`;
+//  the signature check in V1 is task 7.2.6.
 //
 //  A file that breaks any rule is rejected whole (Q6): `validate` returns the
 //  first rule broken and no events.
