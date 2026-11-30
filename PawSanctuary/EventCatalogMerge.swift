@@ -6,9 +6,9 @@
 //  the downloaded file merged over the compiled calendar, with tombstones and
 //  pins, plus the pin rules the lifecycle uses.
 //
-//  Pure: no network, no file system, no saved state. Nothing installs a merged
-//  catalog yet (`EventCatalog.effective` is still `compiled`). Task 7.2.5
-//  does that at launch, and has to hand this the save's pins when it does.
+//  Pure: no network, no file system, no saved state. `EventCatalogLoader`
+//  (task 7.2.5) calls it once at launch with the save's pins and installs
+//  the result.
 //
 
 import SwiftUI
