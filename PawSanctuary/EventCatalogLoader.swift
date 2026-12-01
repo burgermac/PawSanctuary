@@ -89,12 +89,24 @@ enum EventCatalogLoader {
     static func installAtLaunch(now: Date = Date()) {
         guard !GameStore.isRunningUnderTests else { return }
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String
-        let result = load(cacheData: readCache(at: GameStore.eventCatalogCacheURL),
-                          pins: GameStore.peekEventPins(), now: now,
-                          appBuild: buildNumber(from: version))
-        EventCatalog.install(result.catalog)
-        if result.outcome != .noFile {
-            print("[EventCatalogLoader] cached event file: \(result.outcome)")
+        let outcome = loadAndInstall(cacheURL: GameStore.eventCatalogCacheURL,
+                                     bundleVersion: version, now: now) {
+            EventCatalog.install($0)
         }
+        if outcome != .noFile {
+            print("[EventCatalogLoader] cached event file: \(outcome)")
+        }
+    }
+
+    /// The launch wiring: reads the cache and the save's pins, builds the
+    /// catalog and hands it to `install`. Separate from `installAtLaunch` so
+    /// tests can run it without touching the process-wide catalog.
+    static func loadAndInstall(cacheURL: URL, bundleVersion: String?, now: Date,
+                               install: (EventCatalog) -> Void) -> EventCatalogLoadOutcome {
+        let result = load(cacheData: readCache(at: cacheURL),
+                          pins: GameStore.peekEventPins(), now: now,
+                          appBuild: buildNumber(from: bundleVersion))
+        install(result.catalog)
+        return result.outcome
     }
 }
