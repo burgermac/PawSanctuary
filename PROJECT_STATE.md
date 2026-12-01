@@ -80,7 +80,7 @@ Found by the workers, not yet acted on (each is a candidate code-health or follo
 ## Where the project stands (verified 2026-12-01, morning)
 
 - `main` = `8261fee` (#187), schema **v50**. The owner merged #188 and then #187 on 30 Nov. Push CI on `8261fee` green (the #188 push run was cancelled by the concurrency group, not a failure). No PRs were open at the start of this run.
-- **#189** (PM, this run): tests for the event loader's start-up wiring. The step moved into `EventCatalogLoader.loadAndInstall`; no behaviour change, no schema change. 3 new tests, written first; local full suite **1450 tests, 0 failures** (Xcode 27.2); the wiring broken four ways, caught each time. Not covered: the `MergeGameApp.init()` call and the few lines left in `installAtLaunch()`. No second reviewer. See the PR for its CI result.
+- **#189** (PM, this run): tests for the event loader's start-up wiring. The step moved into `EventCatalogLoader.loadAndInstall`; no behaviour change, no schema change. 3 new tests, written first; local full suite **1450 tests, 0 failures** (Xcode 27.2); the wiring broken four ways, caught each time. Not covered: the `MergeGameApp.init()` call and the few lines left in `installAtLaunch()`. No second reviewer. **GitHub CI has not run on it:** both attempts (14:17 UTC and the restart at 14:32 UTC) ended with "The job was not acquired by Runner of type hosted even after multiple attempts", with no test step run. The PM stopped after two. **Do not merge until `PawSanctuaryTests` has run and passed**; the next PM run restarts it.
 - **The "no Drive tile" question from #187:** on a `main` build with a test event file (a Drive for 1 to 4 Dec), the loader used the file, and the written save held a new Drive state and a pin for that Drive. The Simulator's saved setting was `taskTrayExpanded = false`, and a collapsed tray shows only positions 1 and 4 (`TaskTrayView`), which is the likely reason no tile was seen on 30 Nov. **The tile has still not been seen on screen:** the Simulator screenshot tool refuses unattended runs, and the PM did not capture the screen another way. The same launch passed `-taskTrayExpanded YES`.
 - **Simulator (iPhone 17 Pro):** the app was not running at the start. Save, backup save, preferences and memory log were backed up (`/private/tmp/claude-501/save-backup-pm-1201`), restored after the launch (checksums matched; both saves still matched after the test runs). The test event file was removed. The app is left closed; the real save is still v49 and the next normal launch will upgrade it to v50.
 - **Coming up:** the first batch-2 Kibble Drive window, `kibble_drive_20261204` (4 to 7 Dec), allows the open Medium-quest claim check (Kibble Drive §6h). It needs taps, so an attended session (To-Do t74).
@@ -202,7 +202,7 @@ Found by the workers, not yet acted on (each is a candidate code-health or follo
 
 **Current queue (1 Dec). The numbered list below it is history; most of its "in review" items merged long ago.**
 
-- **R-E. [IN REVIEW, PR #189] Tests for the loader's start-up wiring.**
+- **R-E. [PR #189, CI NOT RUN] Tests for the loader's start-up wiring.** First thing next run: re-run its failed job (`gh run rerun 46665596994 --failed`) and read the result.
 - **R-F. [NEEDS ATTENDED RUN, 4 to 6 Dec] Kibble Drive Medium-quest claim** (§6h). While there, look at the Drive tile with the tray open and collapsed.
 - After #189, nothing else is both unblocked and approved: 7.2.6 waits for t59, Calendar 4 §4.4 for t58, fifteen tiers for art and R11, the rest for recordings, devices or accounts.
 
@@ -292,7 +292,7 @@ _Mirrored in the owner's pinned **PawSanctuary To-Do** page: https://claude.ai/a
 **Open as of 1 Dec (details in the numbered list and bullets below; every other bullet is answered or closed):**
 
 1. **[DONE 28 Nov] Q29 — Protect the uncommitted play-stats work.** The owner chose (a). Committed as `b90bda2` on `feat/share-play-stats` and pushed, with no PR. Before any PR it needs updating to the current `main` and a full test run, and its trading wording (privacy policy, `docs/privacy/cloudkit-setup.md`) checked against the Q23 answer.
-2. **[DONE 30 Nov] PR #187** (7.2.5) merged. New to merge: **#189** (tests only, no visible change; To-Do t72) and the 1 Dec ledger PR (t73).
+2. **[DONE 30 Nov] PR #187** (7.2.5) merged. New to merge: the 1 Dec ledger PR **#190** (t73). **#189** (tests only; t72) waits for a GitHub test run that actually runs.
 3. **Calendar 4 §4.4** (t58) — say "start 4.4", or tell the PM to run 4.4–4.6 without asking each time. **Recommend the latter.**
 4. **Q14** (t29) — may the PM merge Calendar 4 build steps itself on green CI? **Recommend yes.**
 5. **[ANSWERED 28 Nov] Q23** (t41) — **(b): launch with card trading off.** The off switch is built and merged (#185), so the condition for adding the iCloud capability is met on `main`.
