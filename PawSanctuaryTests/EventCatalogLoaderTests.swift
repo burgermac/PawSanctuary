@@ -220,6 +220,65 @@ final class EventCatalogLoaderTests: XCTestCase {
         XCTAssertEqual(slot.value?.windows, first.windows)
     }
 
+    // MARK: The launch wiring
+
+    /// What `installAtLaunch` does outside tests, with its own slot as the
+    /// destination: pins come from the save, the file from the cache path.
+    private func launch(cacheURL: URL, bundleVersion: String? = "1")
+        -> (outcome: EventCatalogLoadOutcome, installed: EventCatalog?) {
+        let slot = EventCatalogSlot()
+        let outcome = EventCatalogLoader.loadAndInstall(
+            cacheURL: cacheURL, bundleVersion: bundleVersion, now: date("2029-12-01")
+        ) { slot.install($0) }
+        return (outcome, slot.value)
+    }
+
+    private let pinnedDriveID = "kibble_drive_20300201"
+
+    private func saveAPinnedDrive() throws {
+        var saved = try state(withPin: pinnedDriveID)
+        saved.eventPins = [pinnedDriveID: EventPin(id: pinnedDriveID, kind: .kibbleDrive,
+                                                   start: date("2030-02-01"),
+                                                   end: date("2030-02-04"), track: nil)]
+        GameStore.saveNow(saved, sequence: 1)
+    }
+
+    func testLaunchInstallsTheCachedFileAndTheSavesPins() throws {
+        try saveAPinnedDrive()
+        let url = folder.appendingPathComponent("eventCatalog.json")
+        try file().write(to: url)
+
+        let result = launch(cacheURL: url)
+
+        XCTAssertEqual(result.outcome, .usedFile(revision: 1))
+        let installed = try XCTUnwrap(result.installed)
+        XCTAssertTrue(hasDrive(newDriveID, in: installed))
+        XCTAssertTrue(hasDrive(pinnedDriveID, in: installed))
+    }
+
+    func testLaunchWithoutACachedFileStillInstallsTheSavesPins() throws {
+        try saveAPinnedDrive()
+
+        let result = launch(cacheURL: folder.appendingPathComponent("eventCatalog.json"))
+
+        XCTAssertEqual(result.outcome, .noFile)
+        let installed = try XCTUnwrap(result.installed)
+        XCTAssertTrue(hasDrive(pinnedDriveID, in: installed))
+        XCTAssertFalse(hasDrive(newDriveID, in: installed))
+    }
+
+    func testLaunchComparesTheFileAgainstTheBundleVersion() throws {
+        let url = folder.appendingPathComponent("eventCatalog.json")
+        try file(minAppBuild: 8).write(to: url)
+
+        XCTAssertEqual(launch(cacheURL: url, bundleVersion: "7").outcome,
+                       .needsNewerBuild(minAppBuild: 8))
+        XCTAssertEqual(launch(cacheURL: url, bundleVersion: nil).outcome,
+                       .needsNewerBuild(minAppBuild: 8))
+        XCTAssertEqual(launch(cacheURL: url, bundleVersion: "8").outcome,
+                       .usedFile(revision: 1))
+    }
+
     // MARK: Pins read before the view model exists
 
     /// A fresh game's save with one pin in it. Leaves the store empty.
