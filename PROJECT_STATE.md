@@ -1,6 +1,6 @@
 # PawSanctuary — Project State (maintained by the project-manager agent)
 
-Last updated: 2026-11-30, morning (scheduled PM run: synced to `main` = `34d04d8` (#182); remote events 7.2.5 is #187; M19 and gate-shut M22 seen on screen). Previously: 2026-11-28, midday (PM run started 27 Nov and resumed 28 Nov: full re-sync to `main` = `db4ff4c`; 7.2.4 is #182). Earlier the same day: owner session (Q29 done, Q23 answered). Previously: 2026-11-26, morning (scheduled PM run: synced to `main` = `f637209`; PR #180 open); 2026-11-25, late night (owner session: D18, flat 10% bonus chance, counted in the economy model). Previously: 2026-11-25, night (owner session: economy re-run against D16; owner chose D2 prices, recorded as D17). Previously: 2026-11-25, evening (owner session: #176 recorded, the two tutorial M3 gaps are closed). Previously: 2026-11-25, later (owner session: cards stage 5 recorded as merged (#172, schema v49) and the stage 6 Simulator pass recorded, so 8.1 stages 1–6 are all done). Earlier the same day: Q27 and Q28 answered and recorded (D16, allowance 320); 2026-11-25 scheduled PM run (ledger synced to `main` = `2fc8604`, PR #172 open); 2026-11-24, late evening (ledger synced for #164–#170: cards 8.1 stages 2–4, the spawn-multiplier change, schema v48). Previously: 2026-11-24 evening (#160–#163) and 2026-11-24 (PM run). The owner pages (Revision Tracker, To-Do) were updated in the same session.
+Last updated: 2026-12-04, morning (scheduled PM run: nothing merged; #189, #190, #191 open; combined test run green; four spec status lines corrected). Previously: 2026-12-03, morning (scheduled PM run: main project folder repaired; PR #191 open; #189 CI re-run). Previously: 2026-12-01, morning (scheduled PM run: synced to `main` = `8261fee`; #187 and #188 merged; PR #189 open). Previously: 2026-11-30, morning (scheduled PM run: synced to `main` = `34d04d8` (#182); remote events 7.2.5 is #187; M19 and gate-shut M22 seen on screen). Previously: 2026-11-28, midday (PM run started 27 Nov and resumed 28 Nov: full re-sync to `main` = `db4ff4c`; 7.2.4 is #182). Earlier the same day: owner session (Q29 done, Q23 answered). Previously: 2026-11-26, morning (scheduled PM run: synced to `main` = `f637209`; PR #180 open); 2026-11-25, late night (owner session: D18, flat 10% bonus chance, counted in the economy model). Previously: 2026-11-25, night (owner session: economy re-run against D16; owner chose D2 prices, recorded as D17). Previously: 2026-11-25, evening (owner session: #176 recorded, the two tutorial M3 gaps are closed). Previously: 2026-11-25, later (owner session: cards stage 5 recorded as merged (#172, schema v49) and the stage 6 Simulator pass recorded, so 8.1 stages 1–6 are all done). Earlier the same day: Q27 and Q28 answered and recorded (D16, allowance 320); 2026-11-25 scheduled PM run (ledger synced to `main` = `2fc8604`, PR #172 open); 2026-11-24, late evening (ledger synced for #164–#170: cards 8.1 stages 2–4, the spawn-multiplier change, schema v48). Previously: 2026-11-24 evening (#160–#163) and 2026-11-24 (PM run). The owner pages (Revision Tracker, To-Do) were updated in the same session.
 
 ## Autonomy settings (owner edits these)
 
@@ -34,7 +34,7 @@ State as of 23 Nov 2026, evening:
 | 5.3 Fifteen-tier build tasks 3–4 | blocked on 5.2 (art) and Q3/R11 | — |
 | 6.1–6.2 Album grand prize + set ramp | done (merged 22 Nov) | #113, #130–#133 |
 | 7.1 `Spec_RemoteEventData.md` | done (merged) | #114 |
-| 7.2 Remote events build | 7.2.1 (#150), 7.2.2 (#151), 7.2.3 (#180, schema v50) and 7.2.4 (#182, merged 29 Nov) done; **7.2.5 is PR #187** (cache loader at launch), owner merges. 7.2.6 onward needs owner hands (GitHub Pages + signing key, To-Do t59) | #150, #151, #180, #182, #187 |
+| 7.2 Remote events build | 7.2.1 (#150), 7.2.2 (#151), 7.2.3 (#180, schema v50) and 7.2.4 (#182, merged 29 Nov) done; 7.2.5 (#187, cache loader at launch, merged 30 Nov) done; #189 adds tests for its start-up wiring. 7.2.6 onward needs owner hands (GitHub Pages + signing key, To-Do t59) | #150, #151, #180, #182, #187, #189 |
 | 8.1 stage 1 (buy a rare card with 50 kibble, 3 offered per day, D7-gated) | **done (merged 24 Nov)**: 13 new tests, 1309/1309 local; no schema change; Simulator look at stage 6 (25 Nov): no price pill on a missing rare before the D7 gate, a 50-kibble pill and a "Buy for 50 kibble" confirmation after it (purchase cancelled, not completed). CI first failed on `CardSystem.swift:377` ("unable to type-check this expression in reasonable time", Xcode 16.4); the sum of three optionals was split into typed `Int` steps (`07060fe`, no behaviour change) and CI then passed | #160 |
 | 8.1 stage 2 (Star Shop stops selling the common Joker) | **done (merged 24 Nov, 00:56 UTC 25 Nov)**: `StarShopItem.jokerCard` deleted; a held common Joker still works; the album's Jokers pill shows only while a balance remains (a small step beyond the spec, easy to drop); 8 new tests, 1335/1335 local; no schema change; Simulator: shop shows three packs and the Rare Joker | #165 |
 | 8.1 stage 3 (the Kibble Crate producer) | **done (merged 24 Nov, 04:19 UTC 25 Nov), schema v48**: `ProducerLevel.kibbleCrate = 30`, 8 charges, tier-3 kibble piece per tap (120 raw), free, vanishes after the 8th; storage slot; debug grant only, nothing sells it yet; 12 `KibbleCrateTests` + 4 `PersistenceTests`; 1351/1351 local; Simulator on the owner's save (v47 migrated to v48, then restored) | #167 |
@@ -77,7 +77,32 @@ Found by the workers, not yet acted on (each is a candidate code-health or follo
 - **Flaky main run (19 Nov):** one failed push run on #125's merge, not repeated since; every main push run on 22–23 Nov succeeded (two were cancelled by the concurrency group, not failures). Keep watching.
 - Stale citations in `Feature_Parity_Audit.md` (album rows) and Calendar 2/4 specs (schema v44/v45; code is **v46**, `GameStore.swift:401`). Low value; PR #147 notes the Calendar 4 one.
 
-## Where the project stands (verified 2026-11-30, morning)
+## Where the project stands (verified 2026-12-04, morning)
+
+- `origin/main` = `8261fee`, schema **v50**; nothing merged since 30 Nov. Main project folder on `main`, clean apart from the untracked `PM_HANDOFF.md`.
+- Open: **#189, #190, #191**, all merge state CLEAN at the start of this run; the owner merges. This entry adds a commit to #190, so its check runs again.
+- **Combined check:** `main` + #189 + #191 merged in a throwaway worktree (no conflicts), full local suite on 4 Dec, the first day of `kibble_drive_20261204`: **1451 tests, 0 failures**. The Simulator's save and backup save were byte-identical afterwards (copy in `/private/tmp/claude-501/save-backup-pm-1204`). The test run added two rows to the memory log (restored) and changed one StoreKit timestamp in preferences (left). The app was not launched; the installed app is now this combined build.
+- Spec status lines corrected from git (Golden Ball tap-to-collect, Trophy pages, merge frees bubble, stored Golden Balls).
+- **Nothing else is both unblocked and approved:** Calendar 4 §4.4 waits for t58, remote events 7.2.6 for t59, the on-screen Drive check (t74, 4 to 6 Dec) for an attended session.
+
+### Snapshot 2026-12-03, morning (kept for history)
+
+- `origin/main` = `8261fee`, schema **v50**. Nothing merged since 30 Nov.
+- **Main project folder repaired.** The 2 Dec failed `git pull` had left it half-updated, with `EventCatalogMerge.swift` empty (it would not have built). Every changed file was checked: each matched the new `main`, the old commit, or was that empty file, so nothing unique existed. Fast-forwarded to `8261fee`; the tree is clean except the old untracked `PM_HANDOFF.md`. A copy of the replaced files is in `/private/tmp/claude-501/pm-mainfolder-backup-1203`.
+- **#191** (PM, this run): one test that a quest claim at Easy, Medium and Hard credits the running Kibble Drive and the weekly bar. Test only. Local full suite 1448 tests, 0 failures; the test fails when the Drive credit line is disabled. No second reviewer. The on-screen half of the §6h Medium check is still open. CI `PawSanctuaryTests` SUCCESS, merge state CLEAN.
+- **#189:** CI re-run this morning (fourth attempt) **passed**, merge state CLEAN: safe to merge. The PM also read its diff: the launch step is unchanged in behaviour.
+- **Simulator (iPhone 17 Pro):** app not running at the start; the full suite was run on it. The real save and its backup had the same checksums before and after (copy in `/private/tmp/claude-501/save-backup-pm-1203`). The installed app is now the test branch build (`main` plus a test file).
+
+### Snapshot 2026-12-01, morning (kept for history)
+
+- `main` = `8261fee` (#187), schema **v50**. The owner merged #188 and then #187 on 30 Nov. Push CI on `8261fee` green (the #188 push run was cancelled by the concurrency group, not a failure). No PRs were open at the start of this run.
+- **#189** (PM, this run): tests for the event loader's start-up wiring. The step moved into `EventCatalogLoader.loadAndInstall`; no behaviour change, no schema change. 3 new tests, written first; local full suite **1450 tests, 0 failures** (Xcode 27.2); the wiring broken four ways, caught each time. Not covered: the `MergeGameApp.init()` call and the few lines left in `installAtLaunch()`. No second reviewer. **GitHub CI has not run on it:** both attempts (14:17 UTC and the restart at 14:32 UTC) ended with "The job was not acquired by Runner of type hosted even after multiple attempts", with no test step run. The PM stopped after two. **Do not merge until `PawSanctuaryTests` has run and passed**; the next PM run restarts it.
+- **The "no Drive tile" question from #187:** on a `main` build with a test event file (a Drive for 1 to 4 Dec), the loader used the file, and the written save held a new Drive state and a pin for that Drive. The Simulator's saved setting was `taskTrayExpanded = false`, and a collapsed tray shows only positions 1 and 4 (`TaskTrayView`), which is the likely reason no tile was seen on 30 Nov. **The tile has still not been seen on screen:** the Simulator screenshot tool refuses unattended runs, and the PM did not capture the screen another way. The same launch passed `-taskTrayExpanded YES`.
+- **Simulator (iPhone 17 Pro):** the app was not running at the start. Save, backup save, preferences and memory log were backed up (`/private/tmp/claude-501/save-backup-pm-1201`), restored after the launch (checksums matched; both saves still matched after the test runs). The test event file was removed. The app is left closed; the real save is still v49 and the next normal launch will upgrade it to v50.
+- **Coming up:** the first batch-2 Kibble Drive window, `kibble_drive_20261204` (4 to 7 Dec), allows the open Medium-quest claim check (Kibble Drive §6h). It needs taps, so an attended session (To-Do t74).
+- Main project folder: on `main` at `0ab9f9b`, 7 commits behind, with only the untracked `PM_HANDOFF.md`. Not touched. Update it before building from it.
+
+### Snapshot 2026-11-30, morning (kept for history)
 
 - `main` = `34d04d8` (#182), schema **v50**. Since the 28 Nov midday entry the owner merged #183, #185 (card trading off) on 28 Nov and #186, #184, #182 on 29 Nov. Push CI on `34d04d8` green: **1427 tests, 0 failures** (CI log). The push runs for #186 and #184 were cancelled by the concurrency group, not failures. Origin refs confirmed with `git ls-remote` (an earlier fetch from this Mac had dropped; the run's own fetch succeeded).
 - Open: **#187** (remote events 7.2.5) and this ledger PR. They touch different files and can merge in either order. See each PR for its CI result.
@@ -191,9 +216,19 @@ Found by the workers, not yet acted on (each is a candidate code-health or follo
 
 ## Queue — autonomous (PM picks from the top)
 
-**Current queue (30 Nov). The numbered list below it is history; most of its "in review" items merged long ago.**
+**4 Dec:** unchanged. No autonomous build item is open.
 
-- **R-A. [IN REVIEW, PR #187] Remote events 7.2.5.** #182 (7.2.4) merged 29 Nov. **7.2.6 onward waits for To-Do t59** (hosting and signing key).
+**3 Dec:** R-E closed: #189's CI passed. **R-G [PR #191] Drive quest-claim test**: done, owner merges. Nothing else is unblocked and approved; the list below still applies.
+
+**Current queue (1 Dec). The numbered list below it is history; most of its "in review" items merged long ago.**
+
+- **R-E. [PR #189, CI NOT RUN] Tests for the loader's start-up wiring.** First thing next run: re-run its failed job (`gh run rerun 46665596994 --failed`) and read the result.
+- **R-F. [NEEDS ATTENDED RUN, 4 to 6 Dec] Kibble Drive Medium-quest claim** (§6h). While there, look at the Drive tile with the tray open and collapsed.
+- After #189, nothing else is both unblocked and approved: 7.2.6 waits for t59, Calendar 4 §4.4 for t58, fifteen tiers for art and R11, the rest for recordings, devices or accounts.
+
+**Queue as of 30 Nov (history):**
+
+- **R-A. [DONE 30 Nov, #187] Remote events 7.2.5.** #182 (7.2.4) merged 29 Nov. **7.2.6 onward waits for To-Do t59** (hosting and signing key).
 - **R-B. [DONE 30 Nov, verification only] Tips M19 and gate-shut M22 seen on screen** (iPhone 17 Pro, #187 branch build, patched copy of the save, restored byte for byte). M19: the bubble tip shows, points at the bubbled puppy and was still up at 12 s; **it covers part of the board (the upper left rows) while it is up**. M22 with the shop locked: a wildcard on the board showed no tip at 4 s or 12 s, as the code intends. Control with the shop unlocked: the tip showed at 4 s, was gone by 12 s and was recorded as seen. The saves were set up by hand, so how a bubble arises in play was not exercised.
 - **R-C. Calendar 4 §4.4** is ready but held for the owner's word (To-Do t58). Deadline 2027-05-15.
 - **R-D. [DONE 28 Nov, #185] Card trading off switch** (Q23 b). Merged 22:05 UTC, CI `PawSanctuaryTests` SUCCESS, merge state CLEAN. Local run: 1407 tests, 0 failures. Of 8 gates removed one at a time, tests caught 6; the two refresh gates survive because friend loading and CloudKit are gated separately. Simulator look on a test save: Albums and Duplicates tabs only, no Send button, new copy, Convert All works, a stored incoming trade stays unclaimed. Not tried with a signed-in Game Center or iCloud account.
@@ -235,6 +270,8 @@ Every item: own branch, one task per session, PR opened, no merge. Build to deri
 
 ## Needs owner hands (batched checklist)
 
+**1 Dec:** one new, optional item (t74): between 4 and 6 Dec, open a session and ask for the Kibble Drive check. t70 and t71 ticked (#187 and #188 merged).
+
 **30 Nov:** no new owner-hands item. t59 (GitHub Pages hosting and signing key) now blocks the next remote events step (7.2.6). t54 is shorter: the bubble and wildcard tips have been seen on screen.
 
 **Added or changed 26 Nov** (the To-Do page has the plain-language wording): GitHub Pages hosting and signing key (t59, needed from 7.2.6); "Send my play stats" switch-on after Developer enrollment (t63; decide Q23 first); try the card purchase and Golden Ball clean-up on the real save (t55); play the new tutorial on a fresh install (t54); record R11, and R10 if possible (t52); 45 pictures for fifteen tiers (t51); update the local project folder (t53, **now with a warning not to discard anything until Q29 is dealt with**). The App Store Connect list is 15 IDs (t06).
@@ -272,10 +309,14 @@ _Mirrored in the owner's pinned **PawSanctuary To-Do** page: https://claude.ai/a
 
 ## Decisions waiting on the owner
 
-**Open as of 30 Nov (details in the numbered list and bullets below; every other bullet is answered or closed):**
+**4 Dec: no new decisions.** The most useful answers are t58 (start Calendar 4 §4.4) and t59 (hosting and signing key).
+
+**3 Dec: no new decisions. PRs waiting to be merged: #189, #190, #191 (all three green on 3 Dec; #190's newest commit re-runs its check).**
+
+**Open as of 1 Dec (details in the numbered list and bullets below; every other bullet is answered or closed):**
 
 1. **[DONE 28 Nov] Q29 — Protect the uncommitted play-stats work.** The owner chose (a). Committed as `b90bda2` on `feat/share-play-stats` and pushed, with no PR. Before any PR it needs updating to the current `main` and a full test run, and its trading wording (privacy policy, `docs/privacy/cloudkit-setup.md`) checked against the Q23 answer.
-2. **PR #187** (7.2.5): merge it (nothing visible changes; nothing writes the event file yet). #182 merged 29 Nov.
+2. **[DONE 30 Nov] PR #187** (7.2.5) merged. New to merge: the 1 Dec ledger PR **#190** (t73). **#189** (tests only; t72) waits for a GitHub test run that actually runs.
 3. **Calendar 4 §4.4** (t58) — say "start 4.4", or tell the PM to run 4.4–4.6 without asking each time. **Recommend the latter.**
 4. **Q14** (t29) — may the PM merge Calendar 4 build steps itself on green CI? **Recommend yes.**
 5. **[ANSWERED 28 Nov] Q23** (t41) — **(b): launch with card trading off.** The off switch is built and merged (#185), so the condition for adding the iCloud capability is met on `main`.
@@ -384,3 +425,7 @@ Default the PM will use unless you object: calendar batch 2 reuses the existing 
 - 2026-11-28 — Owner session. **Q29 done:** the uncommitted play-stats work, privacy documents and D16 report were committed (`b90bda2`) to `feat/share-play-stats` and pushed, no PR, not built or tested; the main folder was left as it was. **Q23 answered (b):** launch with card trading off; the switch is not built. At the time of this entry `main` = `db4ff4c` (#181; #180 merged the same day, schema v50) and #182 (7.2.4) is open. To-Do t05, t41, t53, t63 and t66 updated. Docs only.
 - 2026-11-28 — PM run (scheduled 27 Nov, owner absent at the start; the computer slept mid-run and it was resumed on 28 Nov after a check of branches, worktrees and PRs). Built remote events 7.2.4 on #180 → **#182** (self-built and self-reviewed; CI 1415/0 on the second run, the first failed on one wrong new-test assertion). During the run the owner merged #180 and #181, answered Q29 and Q23 and opened #183; this entry re-syncs the ledger on top of #183. New Q30. Local builds stalled while the Mac slept, so nothing was compiled or tested locally. Simulator and main project folder left alone. To-Do: added t68 (Q30) and an item for #182; ticked t64 and t65 (merged). No merges by the PM.
 - 2026-11-30 — Scheduled PM run (owner absent). `main` = `34d04d8`, CI green (1427/0). To-Do: t67 ticked (#182 merged); t53 and t69 had been ticked since the last run. Remote events 7.2.5 → **#187** (self-built and self-reviewed; local 1447/0; deliberate-break check; real launches). R-B done: M19 and gate-shut M22 seen on screen. Real Simulator save restored; app left closed. To-Do: added #187 and ledger merge items, t58 and t59 marked blocking, t54 updated. Revision Tracker **not** updated (this run was limited to branches, PRs and the To-Do page); its 7.2 rows are behind. No new decisions. No merges by the PM.
+- 2026-12-01 — Scheduled run. `main` `8261fee` green, schema v50; owner had merged #188 and #187. Opened **#189** (tests for the event loader's start-up wiring; 1450/1450 local; **GitHub CI not run**: no macOS runner in two attempts, so not done). Simulator: a test event file's Drive started and was saved; the earlier missing tile is likely the collapsed task tray, **not seen on screen** (screenshot tool refuses unattended runs). Save restored. Calendar 4 §4.4 still held for t58. To-Do: t70, t71 ticked; t72 to t74 added. No merges.
+- 2026-12-02 — Scheduled PM run (owner absent). No owner ticks on the To-Do page since 1 Dec. `origin/main` = `8261fee`. #189's CI had been cancelled after 15 min (no runner), not failed; PM re-ran it (run 46665596994), pending at time of writing: do not merge #189 until it is green. #190 (this ledger) CI green, merge state CLEAN. Nothing else is unblocked: 7.2.6 waits on t59, Calendar 4 §4.4 on t58. No worker started. **The main project folder's working tree is in a half-updated state** (a `git pull --ff-only` by the PM failed with "mmap failed" in the synced folder: HEAD still `0ab9f9b`, some files overwritten, `EventCatalogLoader.swift` and `EventCatalogMerge.swift` untracked). Not touched further; owner or PM should run `git checkout -- . && git clean` on those files only after confirming, then pull. PM worked in a worktree under /private/tmp.
+- 2026-12-03 — Scheduled PM run (owner absent). No owner ticks on the To-Do page. Repaired the main project folder left half-updated by the 2 Dec run (content checked first; backup kept). Re-ran #189's CI and read its diff. Added a Drive quest-claim test → **#191** (1448/0 local; deliberate break caught). Calendar 4 §4.4 still held for t58, 7.2.6 for t59. To-Do updated. No merges.
+- 2026-12-04 — Scheduled PM run (owner absent). No new owner ticks. `main` + #189 + #191 together: 1451/0 local; Simulator save and backup byte-identical. Four stale spec status lines fixed (in #190). No worker started, nothing merged.
