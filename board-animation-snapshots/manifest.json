@@ -1,0 +1,77 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "3E44926A-DE61-4F89-B5C6-C88573CF235E",
+        "deviceName" : "iPhone 17 Pro Max",
+        "exportedFileName" : "CCEBE722-4FF4-4B9E-BCC7-CF5E0186DD6E.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "merge_burst_4_at_rest_0_809840D5-7225-43DF-82CD-E1C8E5D28110.png",
+        "timestamp" : 1796397391.238
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "3E44926A-DE61-4F89-B5C6-C88573CF235E",
+        "deviceName" : "iPhone 17 Pro Max",
+        "exportedFileName" : "B6B0FE72-6260-493C-BD83-6B0C3CA5193B.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "merge_burst_3_settled_sparkles_fading_0_E2E2A2FB-092C-47BB-9D6F-FE1325748AF4.png",
+        "timestamp" : 1796397390.25
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "3E44926A-DE61-4F89-B5C6-C88573CF235E",
+        "deviceName" : "iPhone 17 Pro Max",
+        "exportedFileName" : "D680A7CA-A33F-41A7-8BE9-B80E01CFF90E.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "merge_burst_2_mid_drift_0_5355B23B-3B92-4E89-9F1E-FAFC24B9C2AE.png",
+        "timestamp" : 1796397389.287
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "3E44926A-DE61-4F89-B5C6-C88573CF235E",
+        "deviceName" : "iPhone 17 Pro Max",
+        "exportedFileName" : "626F22D4-C2B7-4246-9498-39D38DE357A6.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "merge_burst_1_peak_overshoot_0_E3A4C5A1-F4F0-4D91-AE9B-D825DEEB2988.png",
+        "timestamp" : 1796397387.956
+      }
+    ],
+    "testIdentifier" : "BoardAnimationSnapshotTests/testMergeBurstOvershootAcrossRows()",
+    "testIdentifierURL" : "test://com.apple.xcode/PawSanctuary/PawSanctuaryTests/BoardAnimationSnapshotTests/testMergeBurstOvershootAcrossRows"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "3E44926A-DE61-4F89-B5C6-C88573CF235E",
+        "deviceName" : "iPhone 17 Pro Max",
+        "exportedFileName" : "0A0963B1-4A35-4392-9A49-C017BBA71B49.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "spawner_shimmer_3_0_79A9940F-FD3E-42A0-B97A-9698A2959D74.png",
+        "timestamp" : 1796397395.033
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "3E44926A-DE61-4F89-B5C6-C88573CF235E",
+        "deviceName" : "iPhone 17 Pro Max",
+        "exportedFileName" : "33973FCC-39D8-4706-A5FE-1695FC5E0EC1.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "spawner_shimmer_2_0_6151F750-94BE-4AC2-A7A4-6ACEFAC4046F.png",
+        "timestamp" : 1796397393.796
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "3E44926A-DE61-4F89-B5C6-C88573CF235E",
+        "deviceName" : "iPhone 17 Pro Max",
+        "exportedFileName" : "D8450D78-7E7C-4645-9508-1D9F3DD21FB0.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "spawner_shimmer_1_0_87D0F4CE-C027-45C9-A70C-84748AFD2271.png",
+        "timestamp" : 1796397392.565
+      }
+    ],
+    "testIdentifier" : "BoardAnimationSnapshotTests/testSpawnerShimmerAffordabilityContrast()",
+    "testIdentifierURL" : "test://com.apple.xcode/PawSanctuary/PawSanctuaryTests/BoardAnimationSnapshotTests/testSpawnerShimmerAffordabilityContrast"
+  }
+]
