@@ -1,5 +1,7 @@
 # PawSanctuary — Remote event data (task 7.1)
 
+**Status update, 1 Dec 2026:** 7.2.5 merged (#187). #189 adds tests for its start-up wiring (`EventCatalogLoader.loadAndInstall`). 7.2.6 to 7.2.8 are not started.
+
 **Status update, 30 Nov 2026:** 7.2.4 merged (#182). 7.2.5 (cache loader at launch) is built in `EventCatalogLoader.swift`; the merged catalog is installed in `MergeGameApp.init()`, using pins read from the save by the read-only `GameStore.peekEventPins()`. Nothing writes the cache file yet. For 7.2.6: the loader does not verify a signature, so the downloader must verify before it writes the cache (or the loader must be extended). The Xcode project sets no build number, so any file with `minAppBuild` above 0 is ignored until one is set. 7.2.6 to 7.2.8 are not started.
 
 **Status update, 28 Nov 2026:** 7.2.3 merged (#180, schema v50). 7.2.4 is PR #182, open when this was written; it leaves installing the merged catalog to 7.2.5, which has to read the save's pins before the view model is built. 7.2.5 to 7.2.8 are not started.

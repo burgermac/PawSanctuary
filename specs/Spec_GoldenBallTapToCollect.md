@@ -1,5 +1,6 @@
 # Spec — Tap a stuck Golden Ball to collect it
 
+**Status update, 4 Dec 2026 (from git):** built and merged (#158, 23 Nov 2026). *The earlier status line follows as written.*
 **Status: draft, awaiting owner approval, 23 Nov 2026.** Small change, no save-format change.
 
 ## 1. The problem
