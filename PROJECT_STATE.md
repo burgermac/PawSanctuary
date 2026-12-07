@@ -80,7 +80,7 @@ Found by the workers, not yet acted on (each is a candidate code-health or follo
 ## Where the project stands (verified 2026-12-07, morning)
 
 - `origin/main` = `34b155c`, schema **v50**. The owner merged #189 (5 Dec), #190 and #191 (6 Dec); push CI on all three green. Main project folder on `main`, up to date, clean apart from the untracked `PM_HANDOFF.md` (stale 11 Nov note, left alone).
-- **#192**, remote events 7.2.7 (PM built it in its own worktree): `scripts/eventcatalog.swift` and a Debug-only exporter. No shipped behaviour or save change. Local full suite **1456 tests, 2 skipped by design, 0 failures**; script run end to end; one deliberate break caught. No second reviewer, no Release build. The owner merges; see the PR for CI.
+- **#192**, remote events 7.2.7 (PM built it in its own worktree): `scripts/eventcatalog.swift` and a Debug-only exporter. No shipped behaviour or save change. Local full suite **1456 tests, 2 skipped by design, 0 failures**; script run end to end; one deliberate break caught. No second reviewer, no Release build. **GitHub CI has not run on it:** two attempts ended with "not acquired by Runner of type hosted", with no test step run. **Do not merge until `PawSanctuaryTests` has run and passed**; the next PM run restarts it (`gh run rerun 47875908468 --failed`).
 - **Kibble Drive check (t74) not done:** the window closed 7 Dec 00:00 UTC. Next Drive: 1 to 4 Jan 2027.
 - Simulator (iPhone 17 Pro): tests only; save and backup save checksums unchanged (copy in `/private/tmp/claude-501/save-backup-pm-1207`).
 
@@ -223,7 +223,7 @@ Found by the workers, not yet acted on (each is a candidate code-health or follo
 
 ## Queue — autonomous (PM picks from the top)
 
-**7 Dec:** **R-H [PR #192] remote events 7.2.7**: done, owner merges. Nothing else is both unblocked and approved: 7.2.6 and 7.2.8 wait for t59, Calendar 4 §4.4 for t58, fifteen tiers for art and R11, the rest for recordings, devices or accounts. The Drive check (R-F) moves to the 1 to 4 Jan window.
+**7 Dec:** **R-H [PR #192, CI NOT RUN] remote events 7.2.7**: built; first thing next run is to restart its test job. Nothing else is both unblocked and approved: 7.2.6 and 7.2.8 wait for t59, Calendar 4 §4.4 for t58, fifteen tiers for art and R11, the rest for recordings, devices or accounts. The Drive check (R-F) moves to the 1 to 4 Jan window.
 
 **4 Dec:** unchanged. No autonomous build item is open.
 
@@ -318,7 +318,7 @@ _Mirrored in the owner's pinned **PawSanctuary To-Do** page: https://claude.ai/a
 
 ## Decisions waiting on the owner
 
-**7 Dec: no new decisions.** To merge: #192 and the 7 Dec ledger PR. The most useful answers are still t58 (start Calendar 4 §4.4) and t59 (hosting and signing key).
+**7 Dec: no new decisions.** To merge: the 7 Dec ledger PR (#193); #192 only after its test run passes. The most useful answers are still t58 (start Calendar 4 §4.4) and t59 (hosting and signing key).
 
 **4 Dec: no new decisions.** The most useful answers are t58 (start Calendar 4 §4.4) and t59 (hosting and signing key).
 
@@ -440,4 +440,4 @@ Default the PM will use unless you object: calendar batch 2 reuses the existing 
 - 2026-12-02 — Scheduled PM run (owner absent). No owner ticks on the To-Do page since 1 Dec. `origin/main` = `8261fee`. #189's CI had been cancelled after 15 min (no runner), not failed; PM re-ran it (run 46665596994), pending at time of writing: do not merge #189 until it is green. #190 (this ledger) CI green, merge state CLEAN. Nothing else is unblocked: 7.2.6 waits on t59, Calendar 4 §4.4 on t58. No worker started. **The main project folder's working tree is in a half-updated state** (a `git pull --ff-only` by the PM failed with "mmap failed" in the synced folder: HEAD still `0ab9f9b`, some files overwritten, `EventCatalogLoader.swift` and `EventCatalogMerge.swift` untracked). Not touched further; owner or PM should run `git checkout -- . && git clean` on those files only after confirming, then pull. PM worked in a worktree under /private/tmp.
 - 2026-12-03 — Scheduled PM run (owner absent). No owner ticks on the To-Do page. Repaired the main project folder left half-updated by the 2 Dec run (content checked first; backup kept). Re-ran #189's CI and read its diff. Added a Drive quest-claim test → **#191** (1448/0 local; deliberate break caught). Calendar 4 §4.4 still held for t58, 7.2.6 for t59. To-Do updated. No merges.
 - 2026-12-04 — Scheduled PM run (owner absent). No new owner ticks. `main` + #189 + #191 together: 1451/0 local; Simulator save and backup byte-identical. Four stale spec status lines fixed (in #190). No worker started, nothing merged.
-- 2026-12-07 — Scheduled PM run (owner absent). `main` = `34b155c`, CI green; #189 to #191 merged. Remote events 7.2.7 → **#192** (self-built and self-reviewed; local 1456/0; script exercised end to end). Revision plan status cells brought up to date. Calendar 4 §4.4 still held for t58. To-Do updated. No merges.
+- 2026-12-07 — Scheduled PM run (owner absent). `main` = `34b155c`, CI green; #189 to #191 merged. Remote events 7.2.7 → **#192** (self-built and self-reviewed; local 1456/0; script exercised end to end; **GitHub CI not run**, no macOS runner in two attempts). Revision plan status cells brought up to date. Calendar 4 §4.4 still held for t58. To-Do updated. No merges.
