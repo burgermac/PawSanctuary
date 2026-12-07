@@ -1,5 +1,7 @@
 # PawSanctuary — Remote event data (task 7.1)
 
+**Status update, 7 Dec 2026:** 7.2.7 (authoring script) is built, ahead of 7.2.6 because it needs no hosting and no real key: `scripts/eventcatalog.swift` with `export`, `validate`, `keygen`, `sign` and `verify`. `export` and `validate` reach the app's code through `EventCatalogToolTests`. Choice for 7.2.6 to match: `events.json.sig` holds the 64-byte Ed25519 signature as base64 text, and keys are the 32 raw bytes as base64. 7.2.6 and 7.2.8 are not started.
+
 **Status update, 1 Dec 2026:** 7.2.5 merged (#187). #189 adds tests for its start-up wiring (`EventCatalogLoader.loadAndInstall`). 7.2.6 to 7.2.8 are not started.
 
 **Status update, 30 Nov 2026:** 7.2.4 merged (#182). 7.2.5 (cache loader at launch) is built in `EventCatalogLoader.swift`; the merged catalog is installed in `MergeGameApp.init()`, using pins read from the save by the read-only `GameStore.peekEventPins()`. Nothing writes the cache file yet. For 7.2.6: the loader does not verify a signature, so the downloader must verify before it writes the cache (or the loader must be extended). The Xcode project sets no build number, so any file with `minAppBuild` above 0 is ignored until one is set. 7.2.6 to 7.2.8 are not started.
