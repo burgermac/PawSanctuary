@@ -1,6 +1,6 @@
 # PawSanctuary — Remote event data (task 7.1)
 
-**Status update, 7 Dec 2026:** 7.2.7 (authoring script) is built, ahead of 7.2.6 because it needs no hosting and no real key: `scripts/eventcatalog.swift` with `export`, `validate`, `keygen`, `sign` and `verify`. `export` and `validate` reach the app's code through `EventCatalogToolTests`. Choice for 7.2.6 to match: `events.json.sig` holds the 64-byte Ed25519 signature as base64 text, and keys are the 32 raw bytes as base64. 7.2.6 and 7.2.8 are not started.
+**Status update, 7 Dec 2026:** 7.2.7 (authoring script) is built, ahead of 7.2.6 because it needs no hosting and no real key: `scripts/eventcatalog.swift` with `export`, `validate`, `keygen`, `sign` and `verify`. `export` and `validate` reach the app's code through `EventCatalogToolTests`. Choice for 7.2.6 to match: `events.json.sig` holds the 64-byte Ed25519 signature as base64 text, and keys are the 32 raw bytes as base64. 10 Dec: `validate` also rejects a file with an event of unknown `kind` (the app would skip it silently), and a file that a device with events already running would refuse (it keeps a started event the file cancels, so a replacement at the same time rejects the whole file). A device that first fetches a file later than its author checked it can still refuse it; 7.2.6 should keep that in mind. 7.2.6 and 7.2.8 are not started.
 
 **Status update, 1 Dec 2026:** 7.2.5 merged (#187). #189 adds tests for its start-up wiring (`EventCatalogLoader.loadAndInstall`). 7.2.6 to 7.2.8 are not started.
 
