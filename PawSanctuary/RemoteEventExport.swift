@@ -61,7 +61,9 @@ enum RemoteEventExport {
         var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
         UIColor(color).getRed(&r, green: &g, blue: &b, alpha: &a)
         func byte(_ v: CGFloat) -> Int { Int((min(max(v, 0), 1) * 255).rounded()) }
-        return String(format: "#%02X%02X%02X", byte(r), byte(g), byte(b))
+        let rgb = String(format: "#%02X%02X%02X", byte(r), byte(g), byte(b))
+        // `#RRGGBB` reads back as opaque, so alpha is written only when it matters.
+        return byte(a) == 255 ? rgb : rgb + String(format: "%02X", byte(a))
     }
 
     private static func iso(_ date: Date) -> String {

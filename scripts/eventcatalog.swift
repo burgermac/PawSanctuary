@@ -40,12 +40,20 @@ func absolute(_ path: String) -> String {
 }
 
 func isInsideGitRepository(_ path: String) -> Bool {
-    var folder = URL(fileURLWithPath: path).deletingLastPathComponent()
-    while folder.path != "/" {
-        if FileManager.default.fileExists(atPath: folder.appendingPathComponent(".git").path) { return true }
-        folder.deleteLastPathComponent()
+    let file = URL(fileURLWithPath: path)
+    // The folder as written, where that folder really is, and where the file
+    // really is: a link can lead into a repository.
+    let folders = [file.deletingLastPathComponent(),
+                   file.deletingLastPathComponent().resolvingSymlinksInPath(),
+                   file.resolvingSymlinksInPath().deletingLastPathComponent()]
+    return folders.contains { start in
+        var folder = start
+        while folder.path != "/" {
+            if FileManager.default.fileExists(atPath: folder.appendingPathComponent(".git").path) { return true }
+            folder.deleteLastPathComponent()
+        }
+        return false
     }
-    return false
 }
 
 /// The booted iPhone Simulator, so a second one is not started; otherwise an
@@ -127,9 +135,13 @@ case ("export", 2), ("export", 4):
     print("wrote \(path) (revision \(revision))")
 
 case ("validate", 2):
-    _ = read(path)
+    let data = read(path)
     runTool(test: "testScriptValidate", environment: ["EVENT_CATALOG_VALIDATE": path])
     print("valid: \(path)")
+    let file = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+    if let build = file?["minAppBuild"] as? Int, build > 0 {
+        print("note: minAppBuild is \(build), so app builds below \(build) ignore this file")
+    }
 
 case ("keygen", 2):
     guard !FileManager.default.fileExists(atPath: path) else { fail("\(path) exists; not overwriting a key") }
@@ -143,7 +155,11 @@ case ("keygen", 2):
 
 case ("sign", 3):
     let data = read(path)
-    let raw = decodeBase64(String(decoding: read(absolute(arguments[2])), as: UTF8.self), "private key")
+    let keyPath = absolute(arguments[2])
+    guard !isInsideGitRepository(keyPath) else {
+        fail("\(keyPath) is inside a git repository; move the private key outside one")
+    }
+    let raw = decodeBase64(String(decoding: read(keyPath), as: UTF8.self), "private key")
     guard let key = try? Curve25519.Signing.PrivateKey(rawRepresentation: raw) else { fail("not an Ed25519 private key") }
     guard let signature = try? key.signature(for: data) else { fail("signing failed") }
     do { try Data((signature.base64EncodedString() + "\n").utf8).write(to: URL(fileURLWithPath: path + ".sig")) }

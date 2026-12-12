@@ -7,6 +7,7 @@
 //  are skipped unless the script sets their environment variables.
 //
 
+import SwiftUI
 import XCTest
 @testable import PawSanctuary
 
@@ -18,8 +19,9 @@ final class EventCatalogToolTests: XCTestCase {
         try RemoteEventExport.data(for: RemoteEventExport.compiledCalendarFile(revision: revision))
     }
 
-    private func load(_ data: Data, now: Date = Date(timeIntervalSince1970: 0)) -> EventCatalogLoad {
-        EventCatalogLoader.load(cacheData: data, pins: [:], now: now, appBuild: 0)
+    private func load(_ data: Data, now: Date = Date(timeIntervalSince1970: 0),
+                      appBuild: Int = 0) -> EventCatalogLoad {
+        EventCatalogLoader.load(cacheData: data, pins: [:], now: now, appBuild: appBuild)
     }
 
     func testTheExportIsAcceptedByTheLoader() throws {
@@ -61,16 +63,41 @@ final class EventCatalogToolTests: XCTestCase {
 
     // MARK: - What `validate` tells the author
 
+    /// Writes the exported bytes only when the app would accept them.
+    private func writeExport(_ data: Data, revision: Int, to url: URL) throws {
+        let outcome = load(data).outcome
+        guard outcome == .usedFile(revision: revision) else {
+            XCTFail("EVENT FILE REJECTED: the export was not accepted: \(outcome)")
+            return
+        }
+        try data.write(to: url, options: .atomic)
+    }
+
+    /// The script reports the export as failed, so no file may be left that
+    /// could be signed and published.
+    func testARejectedExportIsNotWritten() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let data = try exportedData(revision: 0)
+
+        try XCTExpectFailure("a revision of 0 is rejected") {
+            try writeExport(data, revision: 0, to: url)
+        }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
+    }
+
     /// Everything wrong with a file about to be published at `now`; empty
     /// when it is good.
     private func authoringProblems(_ data: Data, now: Date) -> [String] {
-        let beforeAnyStart = load(data).outcome
+        // Judged as the newest build would: `minAppBuild` says who reads the
+        // file, not whether it is a good one.
+        let beforeAnyStart = load(data, appBuild: .max).outcome
         guard case .usedFile = beforeAnyStart else { return ["\(beforeAnyStart)"] }
 
         var problems: [String] = []
         // A device keeps events that have started, so the same file can be
         // good before they start and rejected after.
-        let today = load(data, now: now).outcome
+        let today = load(data, now: now, appBuild: .max).outcome
         if case .rejected = today {
             problems.append("a device with events already running: \(today)")
         }
@@ -128,6 +155,37 @@ final class EventCatalogToolTests: XCTestCase {
         XCTAssertTrue(problems.first?.contains("kibble_drive_replacement") == true, "\(problems)")
     }
 
+    /// A file meant only for newer builds is still a good file.
+    func testAFileForANewerBuildIsNotAProblem() throws {
+        var file = RemoteEventExport.compiledCalendarFile(revision: 1)
+        let (_, now) = try startedDrive(in: file)
+        file.minAppBuild = 7
+        XCTAssertEqual(authoringProblems(try RemoteEventExport.data(for: file), now: now), [])
+    }
+
+    /// Its rules are still checked, not skipped because of the build.
+    func testAFileForANewerBuildIsStillChecked() throws {
+        var file = RemoteEventExport.compiledCalendarFile(revision: 1)
+        let (drive, now) = try startedDrive(in: file)
+        var replacement = drive
+        replacement.id = "kibble_drive_replacement"
+        file.events.removeAll { $0.id == drive.id }
+        file.events.append(RemoteEventEntry(id: drive.id, cancelled: true))
+        file.events.append(replacement)
+        file.minAppBuild = 7
+
+        let problems = authoringProblems(try RemoteEventExport.data(for: file), now: now)
+        XCTAssertEqual(problems.count, 1, "\(problems)")
+        XCTAssertTrue(problems.first?.contains("kibble_drive_replacement") == true, "\(problems)")
+    }
+
+    func testATranslucentColourKeepsItsOpacity() throws {
+        let half = RemoteEventExport.hex(Color(.sRGB, red: 1, green: 0, blue: 0, opacity: 0.5))
+        XCTAssertEqual(half, "#FF000080")
+        XCTAssertEqual(try XCTUnwrap(RemoteRGBA(hex: half)).alpha, 0.5, accuracy: 0.01)
+        XCTAssertEqual(RemoteEventExport.hex(Color(.sRGB, red: 1, green: 0, blue: 0, opacity: 1)), "#FF0000")
+    }
+
     // MARK: - Entry points for scripts/eventcatalog.swift
 
     func testScriptExport() throws {
@@ -136,8 +194,7 @@ final class EventCatalogToolTests: XCTestCase {
         }
         let revision = try XCTUnwrap(Int(environment["EVENT_CATALOG_REVISION"] ?? "1"), "revision is not a number")
         let data = try exportedData(revision: revision)
-        XCTAssertEqual(load(data).outcome, .usedFile(revision: revision), "the exported file was not accepted")
-        try data.write(to: URL(fileURLWithPath: path), options: .atomic)
+        try writeExport(data, revision: revision, to: URL(fileURLWithPath: path))
     }
 
     func testScriptValidate() throws {
