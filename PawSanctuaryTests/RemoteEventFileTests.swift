@@ -519,56 +519,10 @@ final class RemoteEventFileTests: XCTestCase {
 
     // MARK: - Cross-check: the compiled calendar as a file
 
-    private func hex(_ color: Color) -> String {
-        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
-        UIColor(color).getRed(&r, green: &g, blue: &b, alpha: &a)
-        func byte(_ v: CGFloat) -> Int { Int((min(max(v, 0), 1) * 255).rounded()) }
-        return String(format: "#%02X%02X%02X", byte(r), byte(g), byte(b))
-    }
-
-    private func iso(_ date: Date) -> String {
-        let f = ISO8601DateFormatter()
-        f.formatOptions = [.withInternetDateTime]
-        return f.string(from: date)
-    }
-
-    private func remoteTrack(_ track: [TrackMilestone]) -> [RemoteMilestone] {
-        func rewards(_ list: [OrderReward]) -> [RemoteReward] {
-            list.map { RemoteReward(kind: $0.kind.rawValue, amount: $0.amount, payloadID: $0.payloadID, payloadTier: $0.payloadTier) }
-        }
-        return track.map { RemoteMilestone(index: $0.index, threshold: $0.threshold,
-                                           free: rewards($0.freeRewards), paid: rewards($0.paidRewards)) }
-    }
-
-    /// Every compiled calendar event the file format can express (all but the
-    /// legacy coin event), as a schema-1 file.
-    private func compiledCalendarAsFile() -> RemoteEventFile {
-        let windows = Dictionary(compiledBaseline.map { ($0.id, $0.kind) }, uniquingKeysWith: { a, _ in a })
-        var entries: [RemoteEventEntry] = []
-        for event in EventRegistry.allEvents {
-            guard let kind = windows[event.id] ?? nil else { continue }
-            entries.append(RemoteEventEntry(
-                id: event.id, kind: kind.rawValue, name: event.name, tagline: event.tagline, icon: event.icon,
-                accentColor: hex(event.accentColor), gradientColors: event.gradientColors.map(hex),
-                start: iso(event.startDate), end: iso(event.endDate), priority: event.priority, minLevel: event.minLevel,
-                track: ProgressTrackRegistry.tracks[event.id].map(remoteTrack)))
-        }
-        for board in ParallelBoardEventRegistry.allEvents {
-            entries.append(RemoteEventEntry(
-                id: board.id, kind: RemoteEventKind.parallelBoard.rawValue, name: board.name, icon: board.icon,
-                start: iso(board.startDate), end: iso(board.endDate), chainID: board.chainID,
-                track: ProgressTrackRegistry.tracks[board.id].map(remoteTrack)))
-        }
-        for drive in KibbleDriveRegistry.allEvents {
-            entries.append(RemoteEventEntry(
-                id: drive.id, kind: RemoteEventKind.kibbleDrive.rawValue, name: drive.name, icon: drive.icon,
-                start: iso(drive.startDate), end: iso(drive.endDate)))
-        }
-        return RemoteEventFile(schemaVersion: 1, revision: 1, generatedAt: nil, minAppBuild: 0, events: entries)
-    }
+    private func hex(_ color: Color) -> String { RemoteEventExport.hex(color) }
 
     func testTheCompiledCalendarExpressedAsAFileValidatesAndConvertsBack() throws {
-        let exported = compiledCalendarAsFile()
+        let exported = RemoteEventExport.compiledCalendarFile(revision: 1)
         let bytes = try JSONEncoder().encode(exported)
         let result = RemoteEventFileValidator.validate(bytes, baseline: compiledBaseline)
         let valid: ValidatedRemoteEventFile
