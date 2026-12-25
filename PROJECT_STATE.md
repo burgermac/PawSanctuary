@@ -1,6 +1,6 @@
 # PawSanctuary — Project State (maintained by the project-manager agent)
 
-Last updated: 2026-12-24, afternoon (scheduled PM run: nothing merged; #192 and #193 open; `docs/CODE_HEALTH.md` checked against the code). Earlier dates are in the run log.
+Last updated: 2026-12-25, morning (scheduled PM run: nothing changed since 24 Dec; #192 and #193 open). Earlier dates are in the run log.
 
 ## Autonomy settings (owner edits these)
 
@@ -524,3 +524,4 @@ Default the PM will use unless you object: calendar batch 2 reuses the existing 
 - 2026-12-22 — Scheduled PM run (owner absent). No new owner ticks. `main` = `34b155c`, last push CI green; #192 and #193 open, merge state CLEAN, not merged (auto-merge off); no review comments on #192 since 12 Dec. Looked again at `TODO.md`, `docs/CODE_HEALTH.md` and the spec status headers: nothing unblocked and approved. No worker started, Simulator not used, no tests run locally. The 16 Dec decisions list is unchanged. Note: this ledger has been unmerged since 7 Dec, so the copy on `main` still reads as of 4 Dec.
 - 2026-12-23 — Scheduled PM run (owner absent). No new owner ticks. `main` = `34b155c`, last run of its tests green (21 Dec); #192 (`3959c4c`) green and mergeable, no review comments since 12 Dec. #193's red check of 22 Dec ran no test step: GitHub gave the job no macOS runner (its annotation says so). This entry's commit starts a new run. Nothing autonomous is unblocked: 7.2.6 waits on t59, Calendar 4 §4.4 on t58, the Drive screen check on the 1 Jan Drive (t74). No worker started, Simulator not used, no tests run locally. The 16 Dec decisions list is unchanged.
 - 2026-12-24 — Scheduled PM run (due 08:00, started 13:33; owner absent). No new owner ticks. `main` = `34b155c`; #192 and #193 open, not merged (auto-merge off). Checked `docs/CODE_HEALTH.md` against the code and added a status table (in #193). No worker started, no new decisions; the 16 Dec list is unchanged.
+- 2026-12-25 — Scheduled PM run (owner absent). No new owner ticks. `main` = `34b155c`, last run of its tests green (21 Dec); #192 (`3959c4c`) merge state CLEAN, no review comments since 12 Dec; neither it nor #193 merged (auto-merge off). Looked again at the open `TODO.md` items: all need a device, an account or an owner answer, or are kept open on purpose. No worker started, Simulator not used, no tests run locally, no new decisions; the 16 Dec list is unchanged.
