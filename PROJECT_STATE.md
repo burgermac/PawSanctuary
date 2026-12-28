@@ -1,6 +1,6 @@
 # PawSanctuary — Project State (maintained by the project-manager agent)
 
-Last updated: 2026-12-25, morning (scheduled PM run: nothing changed since 24 Dec; #192 and #193 open). Earlier dates are in the run log.
+Last updated: 2026-12-28, morning (scheduled PM run: nothing merged; full tests on `main` pass locally; #192 and #193 open). Earlier dates are in the run log.
 
 ## Autonomy settings (owner edits these)
 
@@ -76,6 +76,13 @@ Found by the workers, not yet acted on (each is a candidate code-health or follo
 - **[SETTLED 22 Nov] Debug reset keeps the card album:** album Task 2 kept this on purpose and pinned it (`AlbumGrandPrizeTests.testTheDebugResetKeepsTheAlbumAndTheClaim`): a debug reset must not let the grand prize pay twice. No action.
 - **Flaky main run (19 Nov):** one failed push run on #125's merge, not repeated since; every main push run on 22–23 Nov succeeded (two were cancelled by the concurrency group, not failures). Keep watching.
 - Stale citations in `Feature_Parity_Audit.md` (album rows) and Calendar 2/4 specs (schema v44/v45; code is **v46**, `GameStore.swift:401`). Low value; PR #147 notes the Calendar 4 one.
+
+## Where the project stands (verified 2026-12-28, morning)
+
+- `origin/main` = `34b155c`, schema **v50**; nothing merged since 6 Dec. #192 and #193 open, merge state CLEAN, not merged (auto-merge off). No new ticks on the To-Do page. Main project folder on `main`, clean apart from the untracked `PM_HANDOFF.md`.
+- **Full local suite on `main` with today's date: 1451 tests, 0 failures** (Xcode 27.2, iPhone 17 Pro). The Simulator's memory log was restored; one StoreKit timestamp in preferences changed (left). Copy of the app data in `/private/tmp/claude-501/save-backup-pm-1228`.
+- **GitHub's check on `main` may show red. No test failed.** The PM re-ran it (run 47675931969) to test today's date; attempt 4 never got a machine (cancelled, no step run) and attempt 5 was still queued. If 5 is cancelled too, re-run once on a later day.
+- Nothing else is both unblocked and approved: 7.2.6 waits on t59, Calendar 4 §4.4 on t58. Kibble Drive runs 1 to 4 Jan (t74). No worker started. Decisions list: unchanged (the 16 Dec list).
 
 ## Where the project stands (verified 2026-12-24, afternoon)
 
@@ -525,3 +532,4 @@ Default the PM will use unless you object: calendar batch 2 reuses the existing 
 - 2026-12-23 — Scheduled PM run (owner absent). No new owner ticks. `main` = `34b155c`, last run of its tests green (21 Dec); #192 (`3959c4c`) green and mergeable, no review comments since 12 Dec. #193's red check of 22 Dec ran no test step: GitHub gave the job no macOS runner (its annotation says so). This entry's commit starts a new run. Nothing autonomous is unblocked: 7.2.6 waits on t59, Calendar 4 §4.4 on t58, the Drive screen check on the 1 Jan Drive (t74). No worker started, Simulator not used, no tests run locally. The 16 Dec decisions list is unchanged.
 - 2026-12-24 — Scheduled PM run (due 08:00, started 13:33; owner absent). No new owner ticks. `main` = `34b155c`; #192 and #193 open, not merged (auto-merge off). Checked `docs/CODE_HEALTH.md` against the code and added a status table (in #193). No worker started, no new decisions; the 16 Dec list is unchanged.
 - 2026-12-25 — Scheduled PM run (owner absent). No new owner ticks. `main` = `34b155c`, last run of its tests green (21 Dec); #192 (`3959c4c`) merge state CLEAN, no review comments since 12 Dec; neither it nor #193 merged (auto-merge off). Looked again at the open `TODO.md` items: all need a device, an account or an owner answer, or are kept open on purpose. No worker started, Simulator not used, no tests run locally, no new decisions; the 16 Dec list is unchanged.
+- 2026-12-28 — Scheduled PM run (owner absent). No new owner ticks, no new commits on `main` (`34b155c`). Full local suite on `main` 1451/0. Re-ran `main`'s GitHub tests: attempt 4 cancelled with no runner, attempt 5 queued at the time of writing. #192 and #193 open. No code change, no worker, no merge.
