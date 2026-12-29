@@ -1,6 +1,6 @@
 # PawSanctuary — Project State (maintained by the project-manager agent)
 
-Last updated: 2026-12-28, morning (scheduled PM run: nothing merged; full tests on `main` pass locally; #192 and #193 open). Earlier dates are in the run log.
+Last updated: 2026-12-29, morning (scheduled PM run: nothing merged; #192 and #193 open; no autonomous work unblocked). Earlier dates are in the run log.
 
 ## Autonomy settings (owner edits these)
 
@@ -533,3 +533,4 @@ Default the PM will use unless you object: calendar batch 2 reuses the existing 
 - 2026-12-24 — Scheduled PM run (due 08:00, started 13:33; owner absent). No new owner ticks. `main` = `34b155c`; #192 and #193 open, not merged (auto-merge off). Checked `docs/CODE_HEALTH.md` against the code and added a status table (in #193). No worker started, no new decisions; the 16 Dec list is unchanged.
 - 2026-12-25 — Scheduled PM run (owner absent). No new owner ticks. `main` = `34b155c`, last run of its tests green (21 Dec); #192 (`3959c4c`) merge state CLEAN, no review comments since 12 Dec; neither it nor #193 merged (auto-merge off). Looked again at the open `TODO.md` items: all need a device, an account or an owner answer, or are kept open on purpose. No worker started, Simulator not used, no tests run locally, no new decisions; the 16 Dec list is unchanged.
 - 2026-12-28 — Scheduled PM run (owner absent). No new owner ticks, no new commits on `main` (`34b155c`). Full local suite on `main` 1451/0. Re-ran `main`'s GitHub tests: attempt 4 cancelled with no runner, attempt 5 queued at the time of writing. #192 and #193 open. No code change, no worker, no merge.
+- 2026-12-29 — Scheduled PM run (owner absent). No new owner ticks; To-Do and Revision Tracker already match. `main` = `34b155c`; #192 (`3959c4c`) and #193 open, both merge state CLEAN and tests green at the start of the run, not merged (auto-merge off). Re-ran `main`'s GitHub tests once, as the 28 Dec entry asked (run 47675931969, attempt 6; attempt 5 had been cancelled with no step run): still waiting for a runner after about 15 minutes. No test has failed; the same commit passed 1451/0 locally on 28 Dec. Do not keep re-running it: the next merge to `main` starts a new run. No worker started, Simulator not used, no tests run locally. The 16 Dec decisions list is unchanged.
