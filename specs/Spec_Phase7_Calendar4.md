@@ -1,6 +1,6 @@
 # PawSanctuary — Phase 7: the fourth 90-day calendar (2027-06-01 → 2027-08-30)
 
-**Status: In progress — §4.1 done (17 Nov 2026), §4.2 done (18 Nov 2026), §4.3 done (23 Nov 2026), §4.4 done (30 Dec 2026), §4.5 done (30 Dec 2026), §4.6 not started.** Written 12 Nov 2026 from a read of `main` at `c0ef746` (Calendar 3 fully merged; its last two tasks landed as PR #89 `cal3/3-5-board-and-drive` and PR #90 `cal3/3-6-regression-tests`).
+**Status: Implementation complete — all of §4.1–§4.6 done (30 Dec 2026); the PRs for §4.4 (#194), §4.5 (#195) and §4.6 are not yet merged to `main`.** Written 12 Nov 2026 from a read of `main` at `c0ef746` (Calendar 3 fully merged; its last two tasks landed as PR #89 `cal3/3-5-board-and-drive` and PR #90 `cal3/3-6-regression-tests`).
 
 **§4.1 — continuous track:** `sanctuary_circle_s10_20270601`, `sanctuary_circle_s11_20270701`, `sanctuary_circle_s12_20270731` added to `EventRegistry.allEvents` (after `rescue_relay_20270528`), plus their `ProgressTrackRegistry.tracks` entries (verbatim Founders' Circle tables, after the S9 key). Running-total pin 52 → 55; Calendar 3's §4.8 `EventRegistry` half converted to subset assertions (Parallel Board / Drive halves untouched until §4.5). 7 new tests (`SanctuaryCircleSeasons4Tests`, UTC-pinned). Full suite green (859 tests). No schema change (still v44). Line refs checked against `main` at `7bf2bad`: all §4.1 anchors matched except the Calendar 3 §4.8 exact-set line, which was at `EventSystemTests.swift:1833`, not `:1835`.
 
@@ -9,6 +9,8 @@
 **§4.3 — weekly events, month 2:** `playtime_rush_20270702`, `rescue_relay_20270709`, `playtime_rush_20270716`, `rescue_relay_20270723`, `playtime_rush_20270730` added to `EventRegistry.allEvents` (after `rescue_relay_20270625`), cosmetics copied verbatim, plus 5 `ProgressTrackRegistry.tracks` entries (verbatim Adoption Drive tables, after the `rescue_relay_20270625` key, before `rewardLadderTrackID`). Running-total pin 59 → 64. 9 new tests (`WeeklyEvents4Month2Tests`, placed after `WeeklyEvents4Month1Tests`): exact IDs/names/dates, 4-day durations, 3-day gaps, the month 1→2 seam (06-29 → 07-02) with alternation, no pairwise overlap, the S10 → S11 handoff with no weekly event (exactly {S10} on 06-29 and 06-30 and one second before 07-01; exactly {S11} at the instant 07-01; only S11 under instance 5 on 07-02…07-05), instance 9's straddle at 07-31 (2 events one second before, at and after), only S11 under instances 6–8, verbatim table equality. Full suite 1035 tests, 0 failures (the 2 `BoardAnimationSnapshotTests` passed this run). No schema change. **Code differs from spec:** the schema is now **v46** (`GameStore.swift:401`), not v44 (§2.11) or v45 (the §4.2 note); unrelated to this batch, no persisted shape changes here.
 
 **§4.4 — weekly events, month 3:** `rescue_relay_20270806`, `playtime_rush_20270813`, `rescue_relay_20270820`, `playtime_rush_20270827` added to `EventRegistry.allEvents` (after `playtime_rush_20270730`), cosmetics copied verbatim, plus 4 `ProgressTrackRegistry.tracks` entries (verbatim Adoption Drive tables, after the `playtime_rush_20270730` key, before `rewardLadderTrackID`). Running-total pin 64 → 68. 9 new tests (`WeeklyEvents4Month3Tests`, placed after `WeeklyEvents4Month2Tests`): exact IDs/names/dates, 4-day durations, 3-day gaps, the month 2→3 seam (08-03 → 08-06) with alternation, no pairwise overlap, instances 10–12 inside S12 with only S12 underneath, instance 13's one-day overrun past S12 (08-30 intersected with batch-4 IDs only), verbatim table equality, and the 13-event capstone. Full suite 1460 tests, 0 failures. No schema change. **Code differs from spec:** the schema is now **v50** (`GameStore.swift:439`), not v44 (§2.11); unrelated to this batch, no persisted shape changes here.
+
+**§4.6 — full-calendar regression tests (test-only):** `FullCalendar4RegressionTests` (`EventSystemTests.swift`, after `WeeklyEvents4Month3Tests`), 9 tests, one per §4 item. Every §4 expectation held against the data. Full suite 1477 tests, 0 failures. Deliberate breaks were caught: a shifted weekly start and a shifted season start by this class, a Drive moved one day earlier only by `Calendar4BoardAndDriveTests` (§4 does not pin individual Drive dates). No production code changed. **Code differs from spec:** the schema is **v50**, not v44 (§2.11, §5); this batch changed no persisted shape.
 
 **Self-contained brief.** Assumes no prior conversation. This is the pass `Spec_Phase7_Calendar3.md` §6 names in advance: *"After 2027-06-01: the next calendar-authoring pass, same shape again."* `Spec_Phase6c_Calendar.md` §6 set the rule: each batch is *"another calendar-authoring pass, structurally identical to this one, not a new mechanism."* That is all this spec is. Same four layers, same tracks, same curves, same names, same ID convention, same verification method as Calendar 3, re-dated for the next 90 days. Every start date below is derived from the real last window in code, not from Calendar 3's prose; each derivation cites file:line at `c0ef746`.
 
@@ -355,16 +357,16 @@ Calendar 1's, 2's and 3's tests stay green unchanged, apart from the pins listed
 
 ## 5. Acceptance
 
-- [ ] 16 new `EventDefinition`s in `EventRegistry.allEvents`, with dates and IDs exactly as in §2.3/§2.4
-- [ ] 3 new `ParallelBoardEventDefinition`s and 3 new `KibbleDriveEventDefinition`s, exactly as in §2.5/§2.6
-- [ ] 19 new `ProgressTrackRegistry.tracks` entries, each a verbatim copy of its reference table (§2.8)
-- [ ] S9 → S10 → S11 → S12 contiguous, with zero gap and zero overlap; exactly one season active every day 2027-06-01 → 2027-08-30
-- [ ] Weekly track never dark more than 3 days, including across the 06-01 → 06-04 seam; instance 13 ends 2027-08-31
-- [ ] At most 2 batch-4 `EventRegistry` events, 1 Parallel Board and 1 Drive active on any day, verified day by day
-- [ ] All tests use injected dates and UTC-pinned calendars only; no whole-registry assertion on 2027-08-30
-- [ ] Every pin in §3's table updated in the same commit that changes the count
-- [ ] No production code changed outside the three registries, their doc comments and `ProgressTrackRegistry.tracks`; no schema change (v44)
-- [ ] Full suite green
+- [x] 16 new `EventDefinition`s in `EventRegistry.allEvents`, with dates and IDs exactly as in §2.3/§2.4
+- [x] 3 new `ParallelBoardEventDefinition`s and 3 new `KibbleDriveEventDefinition`s, exactly as in §2.5/§2.6
+- [x] 19 new `ProgressTrackRegistry.tracks` entries, each a verbatim copy of its reference table (§2.8)
+- [x] S9 → S10 → S11 → S12 contiguous, with zero gap and zero overlap; exactly one season active every day 2027-06-01 → 2027-08-30
+- [x] Weekly track never dark more than 3 days, including across the 06-01 → 06-04 seam; instance 13 ends 2027-08-31
+- [x] At most 2 batch-4 `EventRegistry` events, 1 Parallel Board and 1 Drive active on any day, verified day by day
+- [x] All tests use injected dates and UTC-pinned calendars only; no whole-registry assertion on 2027-08-30
+- [x] Every pin in §3's table updated in the same commit that changes the count
+- [x] No production code changed outside the three registries, their doc comments and `ProgressTrackRegistry.tracks`; no schema change (by this batch; the schema is v50, not v44)
+- [x] Full suite green
 - [ ] **Merged to `main` before 2027-05-15**
 
 ---
