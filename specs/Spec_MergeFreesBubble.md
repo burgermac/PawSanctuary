@@ -1,5 +1,6 @@
 # Spec — Merging frees a bubbled animal
 
+**Status update, 4 Dec 2026 (from git):** built and merged (#101, 17 Nov 2026). *The earlier status line follows as written.*
 **Status: building, 17 Nov 2026.** Adds a third way to free a bubbled animal, beside spending Dog Tags and watching an ad. No saved-data change.
 
 ## 0. What the game does today (read from the code, 17 Nov 2026)

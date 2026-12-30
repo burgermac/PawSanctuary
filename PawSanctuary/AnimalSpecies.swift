@@ -1027,6 +1027,11 @@ struct OrderReward: Codable, Equatable {
     var payloadTier: Int? = nil
 }
 
+extension Array where Element == OrderSlot {
+    /// The slot the on-hold tip's hand rests on: the first one the board is holding.
+    var firstHeldIndex: Int? { firstIndex { $0.state == .held } }
+}
+
 /// A specific adoption request from a named family for a particular animal type.
 ///
 /// Carries no timer of its own (Phase 5, Task 5.2) — the 4 board slots this
@@ -2199,12 +2204,11 @@ func dailyTaskSellValue(lines: [DailyTaskLine]) -> Int {
 
 // ── Spawn multiplier pricing ──────────────────────────────────
 //
-// The multiplier selects the item LEVEL (×1/×2/×4/×8 → level 1/2/4/8) and the
-// kibble price per tap equals the multiplier itself (1/2/4/8 kibble), matching
-// the reference games' spawner rate. Owner decision, 24 Nov 2026 — this
-// supersedes Phase 2 Task 2.1's `2^tier` "energy-neutral" pricing. Note the
-// consequence: a ×8 tap buys a level-8 item worth 128 merge inputs for 8 kibble,
-// so boosted taps are deliberately a strong shortcut.
+// The multiplier selects the item LEVEL (×1/×2/×4/×8 → level 1/2/3/4) and a tap
+// costs the multiplier in kibble (1/2/4/8). That equals `2^tier`, the item's
+// merge-input worth, so no multiplier buys progress at a discount.
+// D2, restored by D17 (25 Nov 2026), which supersedes D16's levels 1/2/4/8:
+// those made ×8 an 8-kibble purchase of a 128-kibble item.
 
 /// Kibble cost of one spawner tap at `multiplier`: the multiplier itself.
 /// Unrecognised values fall back to 1, matching `spawnTierIndex`.
@@ -2216,15 +2220,14 @@ func spawnTapCost(forMultiplier multiplier: Int) -> Int {
 }
 
 /// Maps a spawn multiplier (1 / 2 / 4 / 8) to the 0-based tier it produces.
-/// The multiplier IS the item level (1-based), matching the reference games:
-/// ×1 → level 1, ×2 → level 2, ×4 → level 4, ×8 → level 8 (tiers 0 / 1 / 3 / 7).
+/// ×1 → level 1, ×2 → level 2, ×4 → level 3, ×8 → level 4 (tiers 0 / 1 / 2 / 3).
 /// Total by construction: any unrecognised value falls back to tier 0.
 func spawnTierIndex(forMultiplier multiplier: Int) -> Int {
     switch multiplier {
     case 1:  return 0
     case 2:  return 1
-    case 4:  return 3
-    case 8:  return 7
+    case 4:  return 2
+    case 8:  return 3
     default: return 0
     }
 }
@@ -2238,15 +2241,16 @@ func spawnTierIndex(forMultiplier multiplier: Int) -> Int {
 // generosity is real, but so is the acceleration.
 
 /// Chance of a bonus extra spawn, keyed by the multiplier's tier index
-/// (0/1/3/7 for ×1/×2/×4/×8). Zero at ×1 by construction — that's the point.
+/// (0/1/2/3 for ×1/×2/×4/×8). Zero at ×1 by construction — that's the point.
+/// Flat across boosted taps (D18, 25 Nov 2026): the economy model counts the
+/// bonus, and a higher chance on ×4 or ×8 either removed the kibble wall or
+/// made the demand ratio dip when that multiplier unlocked.
 func bonusSpawnChance(forMultiplierTier tierIndex: Int) -> Double {
-    switch tierIndex {
-    case 0:       return 0.00
-    case 1:       return 0.10
-    case 2...3:   return 0.25
-    default:      return 0.40
-    }
+    tierIndex == 0 ? 0.00 : boostedBonusSpawnChance
 }
+
+/// The bonus chance on every boosted tap (×2/×4/×8).
+let boostedBonusSpawnChance = 0.10
 
 /// Share of triggered bonuses that roll "Legendary!" (one tier richer) rather
 /// than the common "Lucky!" (matches the tap's own tier).
@@ -2744,6 +2748,12 @@ let rareCardOffersPerDay = 3
 // file that breaks any of them is rejected whole (Q6). Kept here, not in the
 // file, so a bad or hostile file cannot loosen them.
 
+/// The event file revision this build's compiled calendar already includes. A
+/// cached file is used only if its `revision` is higher (§5.2). 0 while no
+/// file has been published; raise it when the compiled calendar takes in a
+/// published file's changes.
+let compiledCatalogRevision = 0
+
 /// V1: largest accepted file, in bytes (256 KB).
 let remoteEventFileMaxBytes = 262_144
 
@@ -2789,6 +2799,9 @@ let remoteEventTrackTotalCeiling: [RewardKind: Int] = [
     .boardItem: 0,
 ]
 
+/// Days a started event's pin is kept after the event ends (Spec_RemoteEventData.md §5.5).
+let eventPinRetentionDays = 7
+
 // MARK: - Context tutorial (Spec_ContextTutorial.md §4.1, task 4.3)
 
 /// Seconds a tutorial bubble waits after the previous one closes before the next
@@ -2832,3 +2845,12 @@ func energyPackCrates(_ product: IAPProduct) -> [KibbleCrateSize] {
     default:            return []
     }
 }
+
+// MARK: - Card trading (Q23)
+
+/// Card trading ships switched off (owner Q23 (b), 28 Nov 2026): no trading UI, no Game
+/// Center sign-in from the card album, no CloudKit call, no send, fetch or claim.
+/// Before setting this to `true`: declare the data a trade stores (both players' Game
+/// Center id and display name), lock down the `CardTrade` security roles and test with
+/// two iCloud accounts (see the setup notes at the top of `CardTrading.swift`).
+let cardTradingEnabled = false

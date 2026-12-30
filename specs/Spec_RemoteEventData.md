@@ -1,5 +1,15 @@
 # PawSanctuary — Remote event data (task 7.1)
 
+**Status update, 7 Dec 2026:** 7.2.7 (authoring script) is built, ahead of 7.2.6 because it needs no hosting and no real key: `scripts/eventcatalog.swift` with `export`, `validate`, `keygen`, `sign` and `verify`. `export` and `validate` reach the app's code through `EventCatalogToolTests`. Choice for 7.2.6 to match: `events.json.sig` holds the 64-byte Ed25519 signature as base64 text, and keys are the 32 raw bytes as base64. 10 Dec: `validate` also rejects a file with an event of unknown `kind` (the app would skip it silently), and a file that a device with events already running would refuse (it keeps a started event the file cancels, so a replacement at the same time rejects the whole file). A device that first fetches a file later than its author checked it can still refuse it; 7.2.6 should keep that in mind. 7.2.6 and 7.2.8 are not started.
+
+**Status update, 1 Dec 2026:** 7.2.5 merged (#187). #189 adds tests for its start-up wiring (`EventCatalogLoader.loadAndInstall`). 7.2.6 to 7.2.8 are not started.
+
+**Status update, 30 Nov 2026:** 7.2.4 merged (#182). 7.2.5 (cache loader at launch) is built in `EventCatalogLoader.swift`; the merged catalog is installed in `MergeGameApp.init()`, using pins read from the save by the read-only `GameStore.peekEventPins()`. Nothing writes the cache file yet. For 7.2.6: the loader does not verify a signature, so the downloader must verify before it writes the cache (or the loader must be extended). The Xcode project sets no build number, so any file with `minAppBuild` above 0 is ignored until one is set. 7.2.6 to 7.2.8 are not started.
+
+**Status update, 28 Nov 2026:** 7.2.3 merged (#180, schema v50). 7.2.4 is PR #182, open when this was written; it leaves installing the merged catalog to 7.2.5, which has to read the save's pins before the view model is built. 7.2.5 to 7.2.8 are not started.
+
+**Status update, 26 Nov 2026 (from git):** the owner answered §12 on 18 Nov. Tasks 7.2.1 (#150) and 7.2.2 (#151) are merged. 7.2.3 (schema v50) is PR #180, open when this was written. 7.2.4 to 7.2.8 are not started. *The earlier status line follows as written.*
+
 **Status: Draft, 18 Nov 2026, not reviewed, no code.** Written from a read of `origin/main` at `6d5a409`. Task 7.1 of `specs/Revision_Plan_ModelOnReferences.md` (W7, rows 10 and 11 of `specs/Triage_ModelOnReferences.md`). Task 7.2 (the build) is blocked on the owner reviewing this spec. Under `CLAUDE.md` rule 5 this is a structural change and runs as **its own sprint**: no code starts until the owner approves this spec and answers §12.
 
 **Self-contained brief.** Assumes no prior conversation. Every code claim cites `file:line` at `6d5a409`. Line numbers drift as calendar tasks land, so re-find by symbol name, not by line.

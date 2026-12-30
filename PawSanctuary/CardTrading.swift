@@ -4,8 +4,11 @@
 //
 //  Data models and infrastructure for duplicate card trading via Game Center.
 //
-//  SETUP REQUIRED before trading goes live (code below is fully wired — these are
-//  Xcode/dashboard configuration steps only, not code changes):
+//  SWITCHED OFF for launch: `cardTradingEnabled` (bottom of AnimalSpecies.swift,
+//  owner Q23 (b)). Turn it on only after the steps below and the privacy declarations.
+//
+//  SETUP REQUIRED before trading goes live (apart from that switch, the code below is
+//  fully wired — these are Xcode/dashboard configuration steps only):
 //    1. Enable "Game Center" capability in Xcode → Signing & Capabilities.
 //    2. Enable "iCloud" capability → check "CloudKit" service → create/select a container.
 //       (Separate from the Key-Value Storage capability GameStore uses.)
@@ -209,11 +212,16 @@ func loadGameCenterFriends() async -> [GameCenterFriend] {
 
 enum CardTradeBackend {
 
-    /// True only when the device has an iCloud account signed in. Doesn't guarantee
+    /// True only when trading is switched on and the device has an iCloud account signed in. Doesn't guarantee
     /// the CloudKit capability/container is provisioned, but avoids firing doomed
     /// network calls when the user isn't signed into iCloud at all.
     private static var isCloudAvailable: Bool {
-        FileManager.default.ubiquityIdentityToken != nil
+        canUseCloud(tradingEnabled: cardTradingEnabled,
+                    hasICloudAccount: FileManager.default.ubiquityIdentityToken != nil)
+    }
+
+    static func canUseCloud(tradingEnabled: Bool, hasICloudAccount: Bool) -> Bool {
+        tradingEnabled && hasICloudAccount
     }
 
     private static var database: CKDatabase { CKContainer.default().publicCloudDatabase }

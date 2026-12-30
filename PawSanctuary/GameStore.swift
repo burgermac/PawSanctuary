@@ -268,6 +268,28 @@ struct GameState: Codable {
     /// finished Drive's points must not carry into the next one. Nothing reads
     /// or writes this yet — §6 step 2 adds the first writer.
     var kibbleDrive: KibbleDriveState? = nil
+
+    /// Event definitions pinned when first seen active, keyed by event id
+    /// (v50, `Spec_RemoteEventData.md` §5.5). In the save so that pins follow
+    /// iCloud sync (Q3). Non-Optional, so it has an `additiveDefaultsSinceV8`
+    /// entry. Nothing reads or writes this yet — task 7.2.4 adds both, and
+    /// must also carry it through `captureState()`.
+    var eventPins: [String: EventPin] = [:]
+}
+
+// ============================================================
+// MARK: - EVENT PIN
+// ============================================================
+
+/// A started event's dates and track, frozen as first seen so that a later
+/// event file cannot change them (`Spec_RemoteEventData.md` §5.5).
+struct EventPin: Codable, Equatable, Sendable {
+    var id: String
+    var kind: RemoteEventKind
+    var start: Date
+    var end: Date
+    /// `nil` for a Kibble Drive, whose ladder stays code (V7).
+    var track: [TrackMilestone]?
 }
 
 // ============================================================
@@ -411,7 +433,10 @@ enum GameStore {
     ///      Kibble Crate can carry its own piece tier and charge count. Both Optional, so no
     ///      default is needed and an unsized tile decodes with the level's defaults; the step
     ///      only stamps the version (an older build would silently drop the sizes).
-    static let currentVersion = 49
+    /// v50: eventPins added (`specs/Spec_RemoteEventData.md` §7.3). Non-Optional, so it has
+    ///      an `additiveDefaultsSinceV8` entry; a migrating save starts with no pins.
+    ///      Nothing writes it yet.
+    static let currentVersion = 50
 
     /// Minimal "envelope" used to read just the version before committing to a
     /// full decode. This is the seam where future v1→v2 migrations will branch.
@@ -455,7 +480,7 @@ enum GameStore {
     /// never earned reads as a broken migration, and costs real time to rule
     /// out. This project verifies features by playing them on screen, so a
     /// test run and a manual check could not coexist.
-    private static var isRunningUnderTests: Bool {
+    static var isRunningUnderTests: Bool {
         NSClassFromString("XCTestCase") != nil
     }
 
@@ -478,6 +503,10 @@ enum GameStore {
     /// Internal (not private) so unit tests can plant/inspect files.
     static var mainFileURL:   URL { folderURL.appendingPathComponent("gameState.json") }
     static var backupFileURL: URL { folderURL.appendingPathComponent("gameState.backup.json") }
+    /// The downloaded event file's cache, beside the save and not in `Caches/`,
+    /// which iOS may purge (Spec_RemoteEventData.md §5.4). Not part of the
+    /// save: `clear()` leaves it alone.
+    static var eventCatalogCacheURL: URL { folderURL.appendingPathComponent("eventCatalog.json") }
 
     /// True only when the iCloud KVS entitlement is provisioned *and* the user
     /// is signed into iCloud. Accessing NSUbiquitousKeyValueStore.default without
@@ -623,6 +652,19 @@ enum GameStore {
         return chosen
     }
 
+    /// The `eventPins` of the save `load()` would choose, for the launch
+    /// catalog, which has to be built before the view model that loads the
+    /// save (`EventCatalogLoader`). Read-only: it writes, restores and syncs
+    /// nothing, so `load()` still does its own recovery afterwards.
+    static func peekEventPins() -> [String: EventPin] {
+        let localState = readValid(try? Data(contentsOf: mainFileURL))
+            ?? readValid(try? Data(contentsOf: backupFileURL))
+        let cloudState = isCloudAvailable
+            ? readValid(NSUbiquitousKeyValueStore.default.data(forKey: cloudKey))
+            : nil
+        return mostRecent(localState, cloudState)?.eventPins ?? [:]
+    }
+
     /// Wipes every persisted copy (local file, backup, iCloud).
     ///
     /// The whole wipe runs *inside* `writeQueue` (synchronously). `save()` /
@@ -739,6 +781,7 @@ enum GameStore {
         if version == 46 { return migrateByInjecting(from: 46, defaults: [:], into: data) }   // seenTutorialMoments: inference runs in finishMigration for every sourceVersion < 47
         if version == 47 { return migrateByInjecting(from: 47, defaults: [:], into: data) }   // kibbleCrate is a new ProducerLevel case; no existing save holds it
         if version == 48 { return migrateByInjecting(from: 48, defaults: [:], into: data) }   // ProducerTile.pieceTier/capacity are Optional — no default needed
+        if version == 49 { return migrateByInjecting(from: 49, defaults: [:], into: data) }   // eventPins covered by additiveDefaultsSinceV8
         if version >= 1 && version < 8 {
             // Pre-Phase-0 saves — predate the generalized chain model entirely, so there's
             // no sensible migration path. Record why, rather than discarding silently (QA-08).
@@ -848,6 +891,8 @@ enum GameStore {
         // v47 — Context tutorial. Empty here; `finishMigration` then fills it
         // from what the save shows the player has already done.
         "seenTutorialMoments": [String](),
+        // v50 — Started-event pins. A migrating save starts with none.
+        "eventPins": [String: Any](),
     ] }
 
     /// Fills in every post-v8 default the blob is missing, applies any tier-space

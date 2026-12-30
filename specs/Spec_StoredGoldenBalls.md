@@ -1,5 +1,6 @@
 # Spec — Stop completed Golden Balls filling animal storage, and clear the ones already there
 
+**Status update, 4 Dec 2026 (from git):** merged (#163, 24 Nov 2026). *The earlier status line follows as written.*
 **Status: approved by the owner 24 Nov 2026 with Trophy-slots-first; implemented on fix/stored-golden-balls.** Small change, no save-format change. Follow-up to `specs/Spec_GoldenBallTapToCollect.md` (merged as PR 158) and `specs/Spec_GoldenBallTrophyPage.md`.
 
 ## 1. The problem

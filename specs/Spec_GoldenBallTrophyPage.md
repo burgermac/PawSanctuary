@@ -1,5 +1,6 @@
 # Spec — Trophy pages (a home for completed Golden Balls)
 
+**Status update, 4 Dec 2026 (from git):** built and merged (#100, 17 Nov 2026, schema v45). *The earlier status line follows as written.*
 **Status: building, 17 Nov 2026.** This is the "v2" that `TODO.md` ("Completed sub-objects had no sink") deferred: a per-family collection page that a completed top-tier sub-object feeds. The flat "Convert to Coins" sink (22 Aug 2026) stays.
 
 ## 0. What the evidence is, and is not
