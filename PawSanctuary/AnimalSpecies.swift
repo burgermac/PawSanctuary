@@ -803,8 +803,15 @@ enum QuestGoal: Codable {
         case .mergeAny(let c):
             return "Complete \(c) merge\(c == 1 ? "" : "s")"
         case .mergeInChain(let id, let c):
-            let name = ContentRegistry.shared.chain(id)?.displayName ?? "animal"
-            return "Merge \(c) \(name)\(c == 1 ? "" : "s")"
+            let plural = c == 1 ? "" : "s"
+            guard let chain = ContentRegistry.shared.chain(id) else {
+                return "Merge \(c) animal\(plural)"
+            }
+            // Animal family names are already plural ("Canines"); supply chain
+            // names ("Grooming", "Food") don't take a plural of their own.
+            return chain.category == .animal
+                ? "Merge \(c) \(chain.displayName)"
+                : "Merge \(c) \(chain.displayName) item\(plural)"
         case .reachTier(_, let tier, let c):
             // Describe the progression step by its generic stage label plus tier number so it
             // stays readable even though board tile names are now family-specific.
