@@ -156,6 +156,10 @@ final class ParallelBoardCalendarLayerTests: XCTestCase {
         "second_chances_20270310",
         "second_chances_20270409",
         "second_chances_20270509",
+        // Phase 7 fourth calendar (Spec_Phase7_Calendar4.md §2.5/§3.5).
+        "second_chances_20270608",
+        "second_chances_20270708",
+        "second_chances_20270807",
     ]
 
     private let pairedSeasonIDs = [
@@ -168,6 +172,10 @@ final class ParallelBoardCalendarLayerTests: XCTestCase {
         "second_chances_20270310": "sanctuary_circle_s7_20270303",
         "second_chances_20270409": "sanctuary_circle_s8_20270402",
         "second_chances_20270509": "sanctuary_circle_s9_20270502",
+        // Phase 7 fourth calendar (Spec_Phase7_Calendar4.md §2.5/§3.5).
+        "second_chances_20270608": "sanctuary_circle_s10_20270601",
+        "second_chances_20270708": "sanctuary_circle_s11_20270701",
+        "second_chances_20270807": "sanctuary_circle_s12_20270731",
     ]
 
     private func instance(_ id: String) throws -> ParallelBoardEventDefinition {
@@ -178,7 +186,7 @@ final class ParallelBoardCalendarLayerTests: XCTestCase {
         for id in seasonalIDs {
             _ = try instance(id)
         }
-        XCTAssertEqual(ParallelBoardEventRegistry.allEvents.count, 9, "no extra or missing instances (3 per 90-day calendar)")
+        XCTAssertEqual(ParallelBoardEventRegistry.allEvents.count, 12, "no extra or missing instances (3 per 90-day calendar)")
     }
 
     func testEachRunsExactlyThreeDays() throws {
