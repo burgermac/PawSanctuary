@@ -4,14 +4,24 @@
 //
 //  The send-my-play-stats screen and the in-app privacy policy, both pushed
 //  from `ProfileView`. Nothing is sent unless the player taps Send
-//  (`PlayStatsSender`).
+//  (`PlayStatsSender`). `ProfileView` leaves the send screen out entirely while
+//  sending is switched off.
 //
 
 import SwiftUI
 
+/// The privacy rows on the profile screen.
+enum ProfilePrivacyLink: CaseIterable {
+    case sendPlayStats, privacyPolicy
+
+    static func visible(sendingEnabled: Bool) -> [ProfilePrivacyLink] {
+        sendingEnabled ? allCases : [.privacyPolicy]
+    }
+}
+
 struct SendPlayStatsView: View {
     let report: String
-    @State private var sender = PlayStatsSender()
+    var sender = PlayStatsSender.shared
     @State private var confirmingDelete = false
 
     private var hasSent: Bool {
@@ -69,6 +79,7 @@ struct SendPlayStatsView: View {
         }
         .navigationTitle("Send play stats")
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear { sender.beginVisit() }
         .confirmationDialog("Delete the reports you've sent from this device?",
                             isPresented: $confirmingDelete, titleVisibility: .visible) {
             Button("Delete", role: .destructive) {
@@ -79,16 +90,12 @@ struct SendPlayStatsView: View {
 
     @ViewBuilder
     private var statusLine: some View {
-        if !sender.isEnabled {
-            note("Sending isn't switched on in this version yet.")
-        } else {
-            switch sender.status {
-            case .idle: EmptyView()
-            case .working: ProgressView()
-            case .sent(let reference): note("Sent. Thank you! Reference: \(reference)")
-            case .deleted: note("Your sent reports were deleted.")
-            case .failed(let message): note(message)
-            }
+        switch sender.status {
+        case .idle: EmptyView()
+        case .working: ProgressView()
+        case .sent(let reference): note("Sent. Thank you! Reference: \(reference)")
+        case .deleted: note("Your sent reports were deleted.")
+        case .failed(let message): note(message)
         }
     }
 

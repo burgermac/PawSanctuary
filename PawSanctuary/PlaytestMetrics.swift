@@ -12,10 +12,11 @@
 //  This is what closes that gap: real counters, from real play.
 //
 //  **Never transmitted automatically.** These are plain integers on the save
-//  file. No network, no identifiers, no third-party SDK. Since 25 Nov 2026 a
-//  player may choose to send a summary themselves (`PlayStatsReport`, shown in
-//  full before sending), and that is declared in `PrivacyInfo.xcprivacy` and
-//  `PrivacyPolicy`. Anything new that leaves the device needs those updated.
+//  file. No network, no identifiers, no third-party SDK. Once
+//  `PlayStatsDelivery.isEnabled` is on, a player may choose to send a summary
+//  themselves (`PlayStatsReport`, shown in full before sending). Turning it on
+//  needs `PrivacyInfo.xcprivacy` and `PrivacyPolicy` to declare it, and so does
+//  anything new that leaves the device.
 //
 //  Recording is **always on**, including release builds, so a TestFlight
 //  playtest collects data without a special build. Only the readout is

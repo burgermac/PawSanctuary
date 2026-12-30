@@ -98,12 +98,39 @@ final class PrivacyDisclosureTests: XCTestCase {
     }
 
     func testPolicyCoversWhatGuideline511Requires() {
-        let text = PrivacyPolicy.markdown(contactEmail: nil)
-        for heading in ["What stays on your device", "If you send your play stats",
-                        "Who else can see it", "How long it is kept",
-                        "Changing your mind and deleting your data", "Children", "Contact"] {
-            XCTAssertTrue(text.contains("## \(heading)"), heading)
+        for sending in [false, true] {
+            let text = PrivacyPolicy.markdown(contactEmail: nil, sendingEnabled: sending)
+            for heading in ["What stays on your device", "Who else can see it", "How long it is kept",
+                            "Changing your mind and deleting your data", "Children", "Contact"] {
+                XCTAssertTrue(text.contains("## \(heading)"), "\(heading), sending: \(sending)")
+            }
         }
+    }
+
+    /// The policy describes reports only in a build that can send them.
+    func testPolicyMentionsReportsOnlyWhileSendingIsOn() {
+        let off = PrivacyPolicy.markdown(contactEmail: nil, sendingEnabled: false)
+        for phrase in ["play stats", "report", "CloudKit"] {
+            XCTAssertFalse(off.contains(phrase), phrase)
+        }
+        let on = PrivacyPolicy.markdown(contactEmail: nil, sendingEnabled: true)
+        XCTAssertTrue(on.contains("## If you send your play stats"))
+        XCTAssertTrue(on.contains("CloudKit"))
+    }
+
+    /// Trading stores Game Center IDs and names. Turning it on must put it back
+    /// in the policy; while it is off the policy must not claim it happens.
+    func testPolicyMentionsTradingOnlyWhileTradingIsOn() {
+        for sending in [false, true] {
+            let text = PrivacyPolicy.markdown(contactEmail: nil, sendingEnabled: sending)
+            XCTAssertEqual(text.contains("Game Center"), cardTradingEnabled)
+            XCTAssertEqual(text.localizedCaseInsensitiveContains("card trad"), cardTradingEnabled)
+        }
+    }
+
+    func testProfileOffersSendingOnlyWhileItIsOn() {
+        XCTAssertEqual(ProfilePrivacyLink.visible(sendingEnabled: false), [.privacyPolicy])
+        XCTAssertEqual(ProfilePrivacyLink.visible(sendingEnabled: true), [.sendPlayStats, .privacyPolicy])
     }
 
     func testContactAddressAppearsOnlyWhenSet() {
@@ -111,15 +138,17 @@ final class PrivacyDisclosureTests: XCTestCase {
         XCTAssertFalse(PrivacyPolicy.markdown(contactEmail: nil).contains("@"))
     }
 
-    func testManifestDeclaresSharedDataAndNoTracking() throws {
+    /// The manifest is a static file, so this is what ties it to the switch.
+    /// The entries to add are in `docs/privacy/cloudkit-setup.md`.
+    func testManifestDeclaresReportsOnlyWhileSendingIsOnAndNeverTracking() throws {
         let data = try Data(contentsOf: repoRoot.appendingPathComponent("PawSanctuary/PrivacyInfo.xcprivacy"))
         let plist = try XCTUnwrap(PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
         XCTAssertEqual(plist["NSPrivacyTracking"] as? Bool, false)
 
         let collected = try XCTUnwrap(plist["NSPrivacyCollectedDataTypes"] as? [[String: Any]])
         let types = Set(collected.compactMap { $0["NSPrivacyCollectedDataType"] as? String })
-        XCTAssertEqual(types, Set(["ProductInteraction", "GameplayContent", "UserID"]
-            .map { "NSPrivacyCollectedDataType" + $0 }))
+        let declared = PlayStatsDelivery.isEnabled ? ["ProductInteraction", "GameplayContent", "UserID"] : []
+        XCTAssertEqual(types, Set(declared.map { "NSPrivacyCollectedDataType" + $0 }))
         for entry in collected {
             XCTAssertEqual(entry["NSPrivacyCollectedDataTypeLinked"] as? Bool, true)
             XCTAssertEqual(entry["NSPrivacyCollectedDataTypeTracking"] as? Bool, false)
