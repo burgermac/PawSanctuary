@@ -77,6 +77,14 @@ Found by the workers, not yet acted on (each is a candidate code-health or follo
 - **Flaky main run (19 Nov):** one failed push run on #125's merge, not repeated since; every main push run on 22–23 Nov succeeded (two were cancelled by the concurrency group, not failures). Keep watching.
 - Stale citations in `Feature_Parity_Audit.md` (album rows) and Calendar 2/4 specs (schema v44/v45; code is **v46**, `GameStore.swift:401`). Low value; PR #147 notes the Calendar 4 one.
 
+## Where the project stands (verified 2026-12-30, evening)
+
+- `origin/main` = `316ff3e`, schema **v50**. The owner merged #192 and #193 on 30 Dec.
+- **Calendar 4 is built, not merged:** #194 (§4.4), #195 (§4.5), #196 (§4.6). **Merge order: #194, then #195, then #196** (stacked; each diff includes the ones before it until they merge). Deadline: all on `main` before 2027-05-15.
+- Full local suite on #196 merged with `316ff3e`: **1489 tests, 2 skipped by design, 0 failures**. PM read the #194 and #195 diffs (not #196's). Built by workers, no independent second reviewer. Nothing seen on screen (none of this content is active yet).
+- #196's workers found one limit of the spec's §4: a one-day shift of a Kibble Drive date passes the nine regression tests; `Calendar4BoardAndDriveTests` catches it. No change made.
+- Simulator save and backup save unchanged; memory log restored (copy in `/private/tmp/claude-501/save-backup-pm-1230`); one preferences file differs (left). Main project folder not updated; it is behind `origin/main`.
+
 ## Where the project stands (verified 2026-12-28, morning)
 
 - `origin/main` = `34b155c`, schema **v50**; nothing merged since 6 Dec. #192 and #193 open, merge state CLEAN, not merged (auto-merge off). No new ticks on the To-Do page. Main project folder on `main`, clean apart from the untracked `PM_HANDOFF.md`.
@@ -273,6 +281,8 @@ Found by the workers, not yet acted on (each is a candidate code-health or follo
 | Alignment Plan §1.6 | "now at v36" | v44 |
 
 ## Queue — autonomous (PM picks from the top)
+
+**30 Dec, evening:** Calendar 4 (R-C) built: #194, #195, #196, owner merges. No other autonomous build item is open.
 
 **14 Dec:** unchanged. No autonomous build item is open.
 
@@ -538,3 +548,4 @@ Default the PM will use unless you object: calendar batch 2 reuses the existing 
 - 2026-12-29 — Scheduled PM run (owner absent). No new owner ticks; To-Do and Revision Tracker already match. `main` = `34b155c`; #192 (`3959c4c`) and #193 open, both merge state CLEAN and tests green at the start of the run, not merged (auto-merge off). Re-ran `main`'s GitHub tests once, as the 28 Dec entry asked (run 47675931969, attempt 6; attempt 5 had been cancelled with no step run): still waiting for a runner after about 15 minutes. No test has failed; the same commit passed 1451/0 locally on 28 Dec. Do not keep re-running it: the next merge to `main` starts a new run. No worker started, Simulator not used, no tests run locally. The 16 Dec decisions list is unchanged.
 - 2026-12-30 — Scheduled PM run (owner absent). No new owner ticks. `main` = `34b155c`; #192 (`3959c4c`) merge state CLEAN, tests green, no review comments since 12 Dec; not merged (auto-merge off), nor is #193. Re-run attempt 6 of `main`'s tests also ended red; no test has failed there (see 28 and 29 Dec), not re-run again. #193's 29 Dec check got no GitHub runner (its annotation says so); this commit starts a new one. Nothing autonomous is unblocked: 7.2.6 waits on t59, Calendar 4 §4.4 on t58, the Drive screen check on the Drive that opens Fri 1 Jan (t74). No worker started, Simulator not used, no tests run locally. The 16 Dec decisions list is unchanged.
 - 2026-12-30 (later) — Owner answered t58: "Build 4.4 to 4.6" (relayed by the coordinating session). Q14 not answered, so no merges. Build starting, one worker per task, stacked: 4.4, then 4.5, then 4.6.
+- 2026-12-30 (evening) — Calendar 4 §4.4 to §4.6 built, one worker each: **#194**, **#195**, **#196**. Stack merged with `main` (`316ff3e`): 1489 tests, 2 skipped, 0 failures. PM merged nothing (Q14 unanswered). Decisions 2 to 7 of the 16 Dec list stay open. To-Do: t58 and t76 ticked, one merge item added.
