@@ -377,6 +377,8 @@ _Mirrored in the owner's pinned **PawSanctuary To-Do** page: https://claude.ai/a
 
 ## Decisions waiting on the owner
 
+**30 Dec: decision 1 of the 16 Dec list (t58) ANSWERED.** The owner replied, verbatim, "Build 4.4 to 4.6" (live chat, relayed to the PM by the coordinating session). Calendar 4 §4.4, §4.5 and §4.6 are to be built, one PR each. This does **not** answer Q14: the PM merges nothing, the owner merges. Decisions 2 to 7 below stay open.
+
 **16 Dec: current open list (no new ones). This replaces the older dated notes below as the place to look.**
 
 1. **t58, Calendar 4 §4.4 (August 2027 events).** (a) "build 4.4 to 4.6"; (b) "start 4.4" only; (c) wait. **Recommend (a).** Needed in the game before 15 May 2027.
@@ -535,3 +537,4 @@ Default the PM will use unless you object: calendar batch 2 reuses the existing 
 - 2026-12-28 — Scheduled PM run (owner absent). No new owner ticks, no new commits on `main` (`34b155c`). Full local suite on `main` 1451/0. Re-ran `main`'s GitHub tests: attempt 4 cancelled with no runner, attempt 5 queued at the time of writing. #192 and #193 open. No code change, no worker, no merge.
 - 2026-12-29 — Scheduled PM run (owner absent). No new owner ticks; To-Do and Revision Tracker already match. `main` = `34b155c`; #192 (`3959c4c`) and #193 open, both merge state CLEAN and tests green at the start of the run, not merged (auto-merge off). Re-ran `main`'s GitHub tests once, as the 28 Dec entry asked (run 47675931969, attempt 6; attempt 5 had been cancelled with no step run): still waiting for a runner after about 15 minutes. No test has failed; the same commit passed 1451/0 locally on 28 Dec. Do not keep re-running it: the next merge to `main` starts a new run. No worker started, Simulator not used, no tests run locally. The 16 Dec decisions list is unchanged.
 - 2026-12-30 — Scheduled PM run (owner absent). No new owner ticks. `main` = `34b155c`; #192 (`3959c4c`) merge state CLEAN, tests green, no review comments since 12 Dec; not merged (auto-merge off), nor is #193. Re-run attempt 6 of `main`'s tests also ended red; no test has failed there (see 28 and 29 Dec), not re-run again. #193's 29 Dec check got no GitHub runner (its annotation says so); this commit starts a new one. Nothing autonomous is unblocked: 7.2.6 waits on t59, Calendar 4 §4.4 on t58, the Drive screen check on the Drive that opens Fri 1 Jan (t74). No worker started, Simulator not used, no tests run locally. The 16 Dec decisions list is unchanged.
+- 2026-12-30 (later) — Owner answered t58: "Build 4.4 to 4.6" (relayed by the coordinating session). Q14 not answered, so no merges. Build starting, one worker per task, stacked: 4.4, then 4.5, then 4.6.
