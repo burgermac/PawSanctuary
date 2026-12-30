@@ -14,8 +14,6 @@ private actor FakeStore: PlayStatsStore {
     var saved: [String: String] = [:]
     var saveError: Error?
     var undeletable: Set<String> = []
-    private var holdsDeletes = false
-    private var heldDelete: CheckedContinuation<Void, Never>?
 
     func isAccountAvailable() async -> Bool { accountAvailable }
     func save(id: String, report: String) async throws {
@@ -23,9 +21,6 @@ private actor FakeStore: PlayStatsStore {
         saved[id] = report
     }
     func delete(id: String) async throws {
-        if holdsDeletes {
-            await withCheckedContinuation { heldDelete = $0 }
-        }
         if undeletable.contains(id) { throw URLError(.notConnectedToInternet) }
         saved[id] = nil
     }
@@ -33,13 +28,6 @@ private actor FakeStore: PlayStatsStore {
     func failSaves() { saveError = URLError(.timedOut) }
     func blockDelete(_ id: String) { undeletable = [id] }
     func unblock() { undeletable = [] }
-    func holdDeletes() { holdsDeletes = true }
-    var isHoldingADelete: Bool { heldDelete != nil }
-    func releaseDeletes() {
-        holdsDeletes = false
-        heldDelete?.resume()
-        heldDelete = nil
-    }
 }
 
 @MainActor
@@ -137,42 +125,5 @@ final class PlayStatsSenderTests: XCTestCase {
         await store.unblock()
         await s.deleteSentReports()
         XCTAssertTrue(s.sentIDs.isEmpty)
-    }
-
-    /// Leaving the screen mid-delete and sending again used to run on a second
-    /// sender, whose new reference the delete then overwrote. Such a report
-    /// could never be deleted from the app.
-    func testSendingDuringADeleteCannotStrandAReport() async {
-        let store = FakeStore()
-        let s = sender(store)
-        await s.send("one")
-        await store.holdDeletes()
-        let deleting = Task { await s.deleteSentReports() }
-        while await !store.isHoldingADelete { await Task.yield() }
-
-        s.beginVisit()
-        XCTAssertEqual(s.status, .working)
-        await s.send("two")
-
-        await store.releaseDeletes()
-        await deleting.value
-        let saved = await store.saved
-        XCTAssertEqual(Set(saved.keys), Set(s.sentIDs))
-        XCTAssertTrue(saved.isEmpty)
-        XCTAssertEqual(s.status, .deleted)
-    }
-
-    func testEveryVisitToTheScreenUsesTheSameSender() {
-        XCTAssertTrue(SendPlayStatsView(report: "a").sender === SendPlayStatsView(report: "b").sender)
-    }
-
-    func testReopeningTheScreenClearsTheLastResultSoAnotherReportCanBeSent() async {
-        let store = FakeStore()
-        let s = sender(store)
-        await s.send("one")
-        s.beginVisit()
-        XCTAssertEqual(s.status, .idle)
-        await s.send("two")
-        XCTAssertEqual(s.sentIDs.count, 2)
     }
 }

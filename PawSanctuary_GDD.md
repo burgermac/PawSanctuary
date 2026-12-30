@@ -486,7 +486,7 @@ Board, currencies (kibble/dogTags/coins), score/rescueCount/ambassadors, player 
 | Push Notifications capability | ❌ Not enabled in Xcode |
 | iCloud (Key-Value + CloudKit) capability | ❌ Not enabled in Xcode |
 | Game Center capability | ❌ Not enabled in Xcode |
-| Privacy policy / terms of service URLs | ❌ Policy text written (`docs/privacy/privacy-policy.md`), not hosted; no terms of service |
+| Privacy policy / terms of service URLs | ❌ Not found anywhere in the repo |
 | AI-generated content disclosure | ❌ Not addressed |
 | Age rating declaration | ❌ App Store Connect metadata, not code |
 

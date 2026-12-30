@@ -69,12 +69,6 @@ final class PlayStatsSender {
     static let deleteFailedMessage = "Some reports couldn't be deleted. Check your connection and iCloud sign-in, then try again."
     private static let idsKey = "playStatsSentReportIDs"
 
-    /// The one sender the app uses. Sends and deletes outlive the screen that
-    /// started them, and `.working` only keeps them apart if every visit to the
-    /// screen shares it: a second sender could overwrite the reference list and
-    /// leave a report the player can no longer delete.
-    static let shared = PlayStatsSender()
-
     private(set) var status: Status = .idle
     /// Reference numbers of reports this device sent. Kept in `UserDefaults`,
     /// not the game save, so resetting a game cannot strand a sent report.
@@ -91,12 +85,6 @@ final class PlayStatsSender {
         self.isEnabled = isEnabled
         self.defaults = defaults
         sentIDs = defaults.stringArray(forKey: Self.idsKey) ?? []
-    }
-
-    /// Clears the last result when the screen opens again. Work still running
-    /// keeps its status.
-    func beginVisit() {
-        if status != .working { status = .idle }
     }
 
     func send(_ report: String) async {

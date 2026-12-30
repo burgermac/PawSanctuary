@@ -12,57 +12,7 @@ Sending ships **off** (`PlayStatsDelivery.isEnabled = false`). Do these in order
    - Creator: Read and Write (so a player can delete their own report)
 6. **Prove it works before going further.** With sending enabled in a development build, use two different iCloud accounts. Account A can send and delete its own report. Account B, and a signed-out device, must not be able to read, change or delete A's. One developer has reported permission changes not taking visible effect, so don't skip this. You can still read reports in CloudKit Console as the developer.
 7. **Deploy the schema and security roles to production**, and repeat the check on a TestFlight build. TestFlight uses production.
-8. **Switch it on**, all in one change:
-   - Set `PlayStatsDelivery.isEnabled = true` and update `testSendingShipsSwitchedOff`.
-   - In `PawSanctuary/PrivacyInfo.xcprivacy`, replace the empty array under `NSPrivacyCollectedDataTypes` with the block at the end of this page.
-   - Update `PrivacyPolicy.effectiveDate` and regenerate `privacy-policy.md`. The policy text itself follows the switch.
-   - Change the App Store Connect answers to the "sending on" table in `app-store-privacy-answers.md`.
-
-   `PrivacyDisclosureTests` fails until the switch, manifest and hosted policy agree. Once players have sent reports, don't switch it off again without another way to delete them: the delete button goes away with the screen.
+8. Set `PlayStatsDelivery.isEnabled = true` and update `testSendingShipsSwitchedOff`.
 
 ## Reading and deleting reports
 CloudKit Console > your container > Production > Public Database > Records > `PlayStatsReport`. At least once a month, delete reports older than 12 months, including any copies you made. To honor a deletion request, find the record by its reference number (the record name).
-
-## Manifest block for step 8
-
-```xml
-<array>
-	<dict>
-		<key>NSPrivacyCollectedDataType</key>
-		<string>NSPrivacyCollectedDataTypeProductInteraction</string>
-		<key>NSPrivacyCollectedDataTypeLinked</key>
-		<true/>
-		<key>NSPrivacyCollectedDataTypeTracking</key>
-		<false/>
-		<key>NSPrivacyCollectedDataTypePurposes</key>
-		<array>
-			<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
-		</array>
-	</dict>
-	<dict>
-		<key>NSPrivacyCollectedDataType</key>
-		<string>NSPrivacyCollectedDataTypeGameplayContent</string>
-		<key>NSPrivacyCollectedDataTypeLinked</key>
-		<true/>
-		<key>NSPrivacyCollectedDataTypeTracking</key>
-		<false/>
-		<key>NSPrivacyCollectedDataTypePurposes</key>
-		<array>
-			<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
-		</array>
-	</dict>
-	<dict>
-		<key>NSPrivacyCollectedDataType</key>
-		<string>NSPrivacyCollectedDataTypeUserID</string>
-		<key>NSPrivacyCollectedDataTypeLinked</key>
-		<true/>
-		<key>NSPrivacyCollectedDataTypeTracking</key>
-		<false/>
-		<key>NSPrivacyCollectedDataTypePurposes</key>
-		<array>
-			<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
-			<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
-		</array>
-	</dict>
-</array>
-```

@@ -84,24 +84,17 @@ struct ProfileView: View {
     // MARK: Privacy and play stats
 
     private var privacyLinks: some View {
-        let links = ProfilePrivacyLink.visible(sendingEnabled: PlayStatsDelivery.isEnabled)
-        return VStack(spacing: 0) {
-            ForEach(links, id: \.self) { link in
-                if link != links.first { divider }
-                switch link {
-                case .sendPlayStats:
-                    NavigationLink {
-                        SendPlayStatsView(report: viewModel.makePlayStatsReport().text)
-                    } label: {
-                        linkRow(icon: "paperplane.fill", label: "Send my play stats")
-                    }
-                case .privacyPolicy:
-                    NavigationLink {
-                        PrivacyPolicyView()
-                    } label: {
-                        linkRow(icon: "hand.raised.fill", label: "Privacy policy")
-                    }
-                }
+        VStack(spacing: 0) {
+            NavigationLink {
+                SendPlayStatsView(report: viewModel.makePlayStatsReport().text)
+            } label: {
+                linkRow(icon: "paperplane.fill", label: "Send my play stats")
+            }
+            divider
+            NavigationLink {
+                PrivacyPolicyView()
+            } label: {
+                linkRow(icon: "hand.raised.fill", label: "Privacy policy")
             }
         }
         .buttonStyle(.plain)
