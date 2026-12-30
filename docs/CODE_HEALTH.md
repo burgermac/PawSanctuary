@@ -1,6 +1,30 @@
 # PawSanctuary — Code Health Report & Improvement Roadmap
 **Date:** June 2026
 
+## Status, checked against `main` (`34b155c`) on 24 Dec 2026
+
+The report below is the June original; its file names and line numbers are out of date. This table comes from reading and searching the code, not from tests.
+
+| Item | State |
+|---|---|
+| BUG-01 second NotificationManager | Done: only `NotificationManager.shared` is created |
+| BUG-02 claims not saved | Done: `claimPassDaily()` ends with `persist()`; `claimLoginReward()` no longer exists |
+| BUG-03 timer stops while scrolling | Done: the timer runs in `.common` mode |
+| PERF-01 save encoding on the main thread | Done: `GameStore.save` and `saveAndSync` encode on a write queue (`saveNow` is synchronous by design) |
+| PERF-02 repeated `flatMap` | Done: three uses left in the view model |
+| PERF-03 per-second producer write-back | Gone: there is no `tickProducers` |
+| PERF-04 board scan at render time | Done for `exchangeableTrios`, now stored and recalculated |
+| QA-01 strong capture in Game Center sign-in | Done: the handler moved to `CardTrading.swift` and no `[self]` capture remains |
+| QA-02 `ObservableObject` in SoundManager | Done: no `ObservableObject` left |
+| QA-03 force-unwraps in InventoryStore | Done |
+| QA-04 duplicated logic in `activateProducer` | **Partly**: both branches now end in `finishSpawn`, the rest still differs. Changing it further is a refactor (ask first) |
+| QA-05 unstable `BoardCell.id` | Done: the id is the grid position |
+| QA-06 repeated banner code | Done: `BannerView` |
+| QA-07 banner dismiss race | Done: generation or id guards |
+| QA-08 old saves wiped silently | Done: the discarded version is recorded and reported at load |
+| QA-09 dead constant | Done: removed |
+| `BoardStateManager` extraction | Done (Phases A to D, 15 Aug 2026) |
+
 ---
 
 ## Critical Bugs (Fix Before Next TestFlight)
