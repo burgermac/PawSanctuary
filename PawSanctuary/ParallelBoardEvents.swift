@@ -91,6 +91,9 @@ enum ParallelBoardEventRegistry {
     /// | 7 | `second_chances_20270310` | 2027-03-10 | 2027-03-13 |
     /// | 8 | `second_chances_20270409` | 2027-04-09 | 2027-04-12 |
     /// | 9 | `second_chances_20270509` | 2027-05-09 | 2027-05-12 |
+    /// | 10 | `second_chances_20270608` | 2027-06-08 | 2027-06-11 |
+    /// | 11 | `second_chances_20270708` | 2027-07-08 | 2027-07-11 |
+    /// | 12 | `second_chances_20270807` | 2027-08-07 | 2027-08-10 |
     ///
     /// Seasons 4-6 are the Phase 7 second calendar
     /// (`specs/Spec_Phase7_Calendar2.md` §2.4): same rule, 7 days into
@@ -100,6 +103,10 @@ enum ParallelBoardEventRegistry {
     /// (`specs/Spec_Phase7_Calendar3.md` §2.5): same rule, 7 days into
     /// S7/S8/S9. The 2027-02-11 → 2027-03-10 dark period is likewise 27 days
     /// and by design.
+    /// Seasons 10-12 are the Phase 7 fourth calendar
+    /// (`specs/Spec_Phase7_Calendar4.md` §2.5): same rule, 7 days into
+    /// S10/S11/S12. The 2027-05-12 → 2027-06-08 dark period is likewise 27
+    /// days and by design.
     ///
     /// The Season 1 instance is the same one §5 of `Spec_Phase6b_ParallelBoard.md`
     /// authored as the type's screen-verification test event — its dates
@@ -185,6 +192,32 @@ enum ParallelBoardEventRegistry {
             chainID: ContentRegistry.parallelBoardSecondChancesChainID,
             startDate: date("2027-05-09"),
             endDate:   date("2027-05-12")
+        ),
+        // Phase 7 fourth calendar (Spec_Phase7_Calendar4.md §2.5/§3.5) —
+        // Seasons 10-12, same rule: 7 days into S10/S11/S12, 3 days each.
+        ParallelBoardEventDefinition(
+            id: "second_chances_20270608",
+            name: "Second Chances",
+            icon: "arrow.triangle.2.circlepath",
+            chainID: ContentRegistry.parallelBoardSecondChancesChainID,
+            startDate: date("2027-06-08"),
+            endDate:   date("2027-06-11")
+        ),
+        ParallelBoardEventDefinition(
+            id: "second_chances_20270708",
+            name: "Second Chances",
+            icon: "arrow.triangle.2.circlepath",
+            chainID: ContentRegistry.parallelBoardSecondChancesChainID,
+            startDate: date("2027-07-08"),
+            endDate:   date("2027-07-11")
+        ),
+        ParallelBoardEventDefinition(
+            id: "second_chances_20270807",
+            name: "Second Chances",
+            icon: "arrow.triangle.2.circlepath",
+            chainID: ContentRegistry.parallelBoardSecondChancesChainID,
+            startDate: date("2027-08-07"),
+            endDate:   date("2027-08-10")
         ),
     ]
 

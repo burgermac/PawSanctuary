@@ -86,14 +86,19 @@ enum KibbleDriveRegistry {
     /// | `kibble_drive_20270326` | 2027-03-26 | 2027-03-29 |
     /// | `kibble_drive_20270423` | 2027-04-23 | 2027-04-26 |
     /// | `kibble_drive_20270521` | 2027-05-21 | 2027-05-24 |
+    /// | `kibble_drive_20270618` | 2027-06-18 | 2027-06-21 |
+    /// | `kibble_drive_20270716` | 2027-07-16 | 2027-07-19 |
+    /// | `kibble_drive_20270813` | 2027-08-13 | 2027-08-16 |
     ///
     /// `kibble_drive_20261204` through `kibble_drive_20270226` are the Phase 7
     /// second calendar (`specs/Spec_Phase7_Calendar2.md` §2.5), continuing the
     /// shipped 28-day spacing from `kibble_drive_20261106` unchanged (owner
-    /// decision: keep 28 days, no extra Drive before 1 Dec 2026). The last
-    /// three are the Phase 7 third calendar (`specs/Spec_Phase7_Calendar3.md`
-    /// §2.6), the same 28-day step from `kibble_drive_20270226`; the next
-    /// (2027-06-18) falls after that batch's 2027-06-01 end.
+    /// decision: keep 28 days, no extra Drive before 1 Dec 2026).
+    /// `kibble_drive_20270326` through `kibble_drive_20270521` are the Phase 7
+    /// third calendar (`specs/Spec_Phase7_Calendar3.md` §2.6), the same 28-day
+    /// step from `kibble_drive_20270226`. The last three are the Phase 7
+    /// fourth calendar (`specs/Spec_Phase7_Calendar4.md` §2.6), the same step
+    /// from `kibble_drive_20270521`; the next after this batch is 2027-09-10.
     ///
     /// **The first window is deliberately live on the day 3a was written**, so
     /// the lifecycle could be verified on screen rather than only against an
@@ -183,6 +188,29 @@ enum KibbleDriveRegistry {
             icon: "shippingbox.fill",
             startDate: date("2027-05-21"),
             endDate:   date("2027-05-24")
+        ),
+        // Phase 7 fourth calendar (Spec_Phase7_Calendar4.md §2.6/§3.5) —
+        // the same 28-day spacing continued from kibble_drive_20270521.
+        KibbleDriveEventDefinition(
+            id: "kibble_drive_20270618",
+            name: "Kibble Drive",
+            icon: "shippingbox.fill",
+            startDate: date("2027-06-18"),
+            endDate:   date("2027-06-21")
+        ),
+        KibbleDriveEventDefinition(
+            id: "kibble_drive_20270716",
+            name: "Kibble Drive",
+            icon: "shippingbox.fill",
+            startDate: date("2027-07-16"),
+            endDate:   date("2027-07-19")
+        ),
+        KibbleDriveEventDefinition(
+            id: "kibble_drive_20270813",
+            name: "Kibble Drive",
+            icon: "shippingbox.fill",
+            startDate: date("2027-08-13"),
+            endDate:   date("2027-08-16")
         ),
     ]
 

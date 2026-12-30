@@ -1924,11 +1924,10 @@ final class FullCalendar3RegressionTests: XCTestCase {
 
     // MARK: §4.8
 
-    /// Registry shape after batch 3 (spec §3 pin table). The EventRegistry
-    /// half is subset-only since Calendar 4 §4.1 (the exact running total
-    /// lives in FullCalendarRegressionTests); the Parallel Board and Drive
-    /// halves stay exact until Calendar 4 §4.5 rewrites them the same way,
-    /// as Calendar 3 §3.1/§3.5 did to Calendar 2's §4.8.
+    /// Registry shape after batch 3 (spec §3 pin table). Subset-only: the
+    /// EventRegistry half since Calendar 4 §4.1 (the exact running total lives
+    /// in FullCalendarRegressionTests), the Parallel Board and Drive halves
+    /// since Calendar 4 §4.5, as Calendar 3 §3.1/§3.5 did to Calendar 2's §4.8.
     func testRegistrySizesHaveNoDuplicatesAndExactlyExistingPlusBatchThree() {
         let eventIDs = EventRegistry.allEvents.map(\.id)
         let parallelIDs = ParallelBoardEventRegistry.allEvents.map(\.id)
@@ -1937,8 +1936,8 @@ final class FullCalendar3RegressionTests: XCTestCase {
         // Subset, not exact: later calendars append to EventRegistry. The exact
         // running total lives in FullCalendarRegressionTests (Calendar 4 §4.1).
         XCTAssertGreaterThanOrEqual(eventIDs.count, 52)
-        XCTAssertEqual(parallelIDs.count, 9)
-        XCTAssertEqual(driveIDs.count, 10)
+        XCTAssertGreaterThanOrEqual(parallelIDs.count, 9)
+        XCTAssertGreaterThanOrEqual(driveIDs.count, 10)
         XCTAssertEqual(Set(eventIDs).count, eventIDs.count, "duplicate ID in EventRegistry.allEvents")
         XCTAssertEqual(Set(parallelIDs).count, parallelIDs.count, "duplicate ID in ParallelBoardEventRegistry")
         XCTAssertEqual(Set(driveIDs).count, driveIDs.count, "duplicate ID in KibbleDriveRegistry")
@@ -1955,8 +1954,10 @@ final class FullCalendar3RegressionTests: XCTestCase {
 
         XCTAssertTrue(existingEventIDs.union(newBatchEventIDs).isSubset(of: Set(eventIDs)),
                       "missing Calendar 3 events: \(existingEventIDs.union(newBatchEventIDs).subtracting(eventIDs))")
-        XCTAssertEqual(Set(parallelIDs), existingSecondChancesIDs.union(newSecondChancesIDs))
-        XCTAssertEqual(Set(driveIDs), existingKibbleDriveIDs.union(newKibbleDriveIDs))
+        XCTAssertTrue(existingSecondChancesIDs.union(newSecondChancesIDs).isSubset(of: Set(parallelIDs)),
+                      "missing Calendar 3 Parallel Board windows: \(existingSecondChancesIDs.union(newSecondChancesIDs).subtracting(parallelIDs))")
+        XCTAssertTrue(existingKibbleDriveIDs.union(newKibbleDriveIDs).isSubset(of: Set(driveIDs)),
+                      "missing Calendar 3 Drive windows: \(existingKibbleDriveIDs.union(newKibbleDriveIDs).subtracting(driveIDs))")
     }
 
     // MARK: §4.9
