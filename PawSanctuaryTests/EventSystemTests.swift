@@ -2479,6 +2479,333 @@ final class WeeklyEvents4Month3Tests: XCTestCase {
     }
 }
 
+/// Spec_Phase7_Calendar4.md §3 task 4.6 / §4 — the cross-cutting invariants
+/// over the whole fourth calendar (2027-06-01 → 2027-08-30, plus instance
+/// 13's overrun day). Test-only; static authored data queried at synthetic,
+/// injected dates only, with every day-count Calendar pinned to UTC.
+@MainActor
+final class FullCalendar4RegressionTests: XCTestCase {
+
+    private let newSeasonIDs: [String] = [
+        "sanctuary_circle_s10_20270601", "sanctuary_circle_s11_20270701", "sanctuary_circle_s12_20270731",
+    ]
+
+    /// S9 (the batch seam) plus the three new seasons.
+    private var seamSeasonIDs: Set<String> { Set(newSeasonIDs).union(["sanctuary_circle_s9_20270502"]) }
+
+    private let newWeeklyIDs: [String] = [
+        "playtime_rush_20270604", "rescue_relay_20270611", "playtime_rush_20270618", "rescue_relay_20270625",
+        "playtime_rush_20270702", "rescue_relay_20270709", "playtime_rush_20270716", "rescue_relay_20270723",
+        "playtime_rush_20270730",
+        "rescue_relay_20270806", "playtime_rush_20270813", "rescue_relay_20270820", "playtime_rush_20270827",
+    ]
+
+    /// Last weekly event of the third calendar — the batch seam.
+    private let lastThirdCalendarWeeklyID = "rescue_relay_20270528"
+
+    private let newSecondChancesIDs: [String] = [
+        "second_chances_20270608", "second_chances_20270708", "second_chances_20270807",
+    ]
+
+    private let newKibbleDriveIDs: [String] = [
+        "kibble_drive_20270618", "kibble_drive_20270716", "kibble_drive_20270813",
+    ]
+
+    /// The 52 EventRegistry entries that existed before this calendar
+    /// (Calendar 1's 20 + Calendar 2's 16 + Calendar 3's 16).
+    private let existingEventIDs: Set<String> = [
+        "rescue_rush_jun2026", "adoption_drive_aug2026", "founders_circle_aug2026",
+        "foster_weekend_aug2026", "sanctuary_circle_s1_20260904", "sanctuary_circle_s2_20261004",
+        "sanctuary_circle_s3_20261103", "rescue_relay_20260904", "playtime_rush_20260911",
+        "rescue_relay_20260918", "playtime_rush_20260925", "rescue_relay_20261002",
+        "playtime_rush_20261009", "rescue_relay_20261016", "playtime_rush_20261023",
+        "rescue_relay_20261030", "playtime_rush_20261106", "rescue_relay_20261113",
+        "playtime_rush_20261120", "rescue_relay_20261127", "sanctuary_circle_s4_20261203",
+        "sanctuary_circle_s5_20270102", "sanctuary_circle_s6_20270201", "playtime_rush_20261204",
+        "rescue_relay_20261211", "playtime_rush_20261218", "rescue_relay_20261225",
+        "playtime_rush_20270101", "rescue_relay_20270108", "playtime_rush_20270115",
+        "rescue_relay_20270122", "playtime_rush_20270129", "rescue_relay_20270205",
+        "playtime_rush_20270212", "rescue_relay_20270219", "playtime_rush_20270226",
+        "sanctuary_circle_s7_20270303", "sanctuary_circle_s8_20270402", "sanctuary_circle_s9_20270502",
+        "rescue_relay_20270305", "playtime_rush_20270312", "rescue_relay_20270319",
+        "playtime_rush_20270326", "rescue_relay_20270402", "playtime_rush_20270409",
+        "rescue_relay_20270416", "playtime_rush_20270423", "rescue_relay_20270430",
+        "playtime_rush_20270507", "rescue_relay_20270514", "playtime_rush_20270521",
+        "rescue_relay_20270528",
+    ]
+
+    private let existingSecondChancesIDs: Set<String> = [
+        "second_chances_20260911", "second_chances_20261011", "second_chances_20261110",
+        "second_chances_20261210", "second_chances_20270109", "second_chances_20270208",
+        "second_chances_20270310", "second_chances_20270409", "second_chances_20270509",
+    ]
+
+    private let existingKibbleDriveIDs: Set<String> = [
+        "kibble_drive_20260911", "kibble_drive_20261009", "kibble_drive_20261106",
+        "kibble_drive_20261204", "kibble_drive_20270101", "kibble_drive_20270129",
+        "kibble_drive_20270226", "kibble_drive_20270326", "kibble_drive_20270423",
+        "kibble_drive_20270521",
+    ]
+
+    private var newBatchEventIDs: Set<String> { Set(newSeasonIDs).union(newWeeklyIDs) }
+
+    /// No force-unwrap (project convention): a malformed literal yields
+    /// `.distantPast`, which matches no window and fails the assertion.
+    private func date(_ iso: String) -> Date {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withFullDate]
+        return f.date(from: iso) ?? .distantPast
+    }
+
+    private var utcCalendar: Calendar {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = .gmt
+        return c
+    }
+
+    /// Every midnight-UTC day in [from, to), stepped with a UTC-pinned Calendar.
+    private func days(from: String, to: String) -> [Date] {
+        var result: [Date] = []
+        var day = date(from)
+        let end = date(to)
+        while day < end {
+            result.append(day)
+            guard let next = utcCalendar.date(byAdding: .day, value: 1, to: day) else { break }
+            day = next
+        }
+        return result
+    }
+
+    private func event(_ id: String) throws -> EventDefinition {
+        try XCTUnwrap(EventRegistry.allEvents.first(where: { $0.id == id }), "missing \(id)")
+    }
+
+    /// Every active ID across all four surfaces at `day`: EventRegistry via
+    /// the injected-date scheduler, plus every Parallel Board and Drive
+    /// window counted with `filter` (not `activeEvent(at:)`, which returns
+    /// `.first` and would hide an overlap).
+    private func allSurfaceActiveIDs(at day: Date) -> (events: Set<String>, parallel: [String], drive: [String]) {
+        let events = Set(EventScheduler(events: EventRegistry.allEvents).activeEvents(at: day))
+        let parallel = ParallelBoardEventRegistry.allEvents
+            .filter { day >= $0.startDate && day < $0.endDate }.map(\.id)
+        let drive = KibbleDriveRegistry.allEvents
+            .filter { day >= $0.startDate && day < $0.endDate }.map(\.id)
+        return (events, parallel, drive)
+    }
+
+    // MARK: §4.1
+
+    func testAtNoPointAcrossTheFullNinetyDaysAreMoreThanTwoBatchFourEventsActive() {
+        let scheduler = EventScheduler(events: EventRegistry.allEvents)
+        var maxCount = 0
+        var sampledDays = 0
+        for day in days(from: "2027-06-01", to: "2027-08-30") {
+            let active = Set(scheduler.activeEvents(at: day)).intersection(newBatchEventIDs)
+            maxCount = max(maxCount, active.count)
+            XCTAssertLessThanOrEqual(active.count, 2, "more than 2 batch-4 events active on \(day): \(active)")
+            sampledDays += 1
+        }
+        XCTAssertEqual(sampledDays, 90, "must actually sample all 90 days, not silently fewer")
+        XCTAssertEqual(maxCount, 2, "expected at least one day to genuinely hit 2, or this checks nothing")
+    }
+
+    // MARK: §4.2
+
+    func testExactlyOneOfSeasonsTenToTwelveIsActiveOnEveryDayOfTheNinetyDays() {
+        let scheduler = EventScheduler(events: EventRegistry.allEvents)
+        let sampled = days(from: "2027-06-01", to: "2027-08-30")
+        XCTAssertEqual(sampled.count, 90)
+        for day in sampled {
+            let active = Set(scheduler.activeEvents(at: day)).intersection(newSeasonIDs)
+            XCTAssertEqual(active.count, 1, "expected exactly one of S10-S12 on \(day), got \(active)")
+        }
+    }
+
+    // MARK: §4.3
+
+    /// Across the batch seam: S9's 30 days plus the whole new batch —
+    /// proves S9 -> S10 hands off at 2027-06-01 with nothing missing.
+    func testExactlyOneSeasonIsActiveOnEveryDayAcrossTheBatchSeam() {
+        let scheduler = EventScheduler(events: EventRegistry.allEvents)
+        let sampled = days(from: "2027-05-02", to: "2027-08-30")
+        XCTAssertEqual(sampled.count, 120)
+        for day in sampled {
+            let active = Set(scheduler.activeEvents(at: day)).intersection(seamSeasonIDs)
+            XCTAssertEqual(active.count, 1, "expected exactly one season on \(day), got \(active)")
+        }
+    }
+
+    // MARK: §4.4
+
+    /// Asserted `== 3`, not `<= 3`, so the test checks real gaps — including
+    /// the 06-01 -> 06-04 seam between the two calendars. The walk ends at
+    /// 08-31 so instance 13's last day, 08-30, is included; only the listed
+    /// weekly IDs are looked at, so a later season there cannot affect it.
+    func testWeeklyTrackIsNeverDarkLongerThanItsOwnThreeDayCadence() {
+        let scheduler = EventScheduler(events: EventRegistry.allEvents)
+        let weeklyIDs = Set(newWeeklyIDs).union([lastThirdCalendarWeeklyID])
+        var longestDarkRun = 0
+        var currentRun = 0
+        var sampledDays = 0
+        for day in days(from: "2027-05-28", to: "2027-08-31") {
+            let anyWeekly = !Set(scheduler.activeEvents(at: day)).isDisjoint(with: weeklyIDs)
+            currentRun = anyWeekly ? 0 : currentRun + 1
+            longestDarkRun = max(longestDarkRun, currentRun)
+            sampledDays += 1
+        }
+        XCTAssertEqual(sampledDays, 95)
+        XCTAssertEqual(longestDarkRun, 3, "weekly track must never be dark longer than its 3-day off-period")
+        // The seam itself: dark 06-01, 06-02, 06-03; live again 06-04.
+        for iso in ["2027-06-01", "2027-06-02", "2027-06-03"] {
+            XCTAssertTrue(Set(scheduler.activeEvents(at: date(iso))).isDisjoint(with: weeklyIDs), iso)
+        }
+        XCTAssertTrue(Set(scheduler.activeEvents(at: date("2027-06-04"))).contains("playtime_rush_20270604"))
+    }
+
+    // MARK: §4.5
+
+    func testNoTwoOfTheThirteenNewWeeklyEventsOverlapAndNoneOverlapsTheBatchThreeTail() throws {
+        let events = try newWeeklyIDs.map { try event($0) }
+        XCTAssertEqual(events.count, 13)
+        for i in events.indices {
+            for j in events.indices where j > i {
+                let a = events[i], b = events[j]
+                XCTAssertTrue(a.endDate <= b.startDate || b.endDate <= a.startDate, "\(a.id) and \(b.id) overlap")
+            }
+        }
+        let tail = try event(lastThirdCalendarWeeklyID)
+        for e in events {
+            XCTAssertTrue(e.endDate <= tail.startDate || tail.endDate <= e.startDate,
+                          "\(e.id) overlaps \(tail.id)")
+        }
+    }
+
+    // MARK: §4.6
+
+    /// Rules 2-3 of spec §2.7 asserted day by day; the all-surface total is
+    /// recorded against the construction ceiling of 4 and pinned at this
+    /// calendar's observed peak of 3 on exactly the 14 days §2.7 lists. The
+    /// pins are on this calendar's shape, not a product rule (§2.7: no
+    /// all-surface cap exists) — if a later calendar intends a 4-way overlap,
+    /// change the pin.
+    func testPerRegistryConcurrencyAndAllSurfaceTotalAcrossTheNinetyDays() {
+        var maxAllSurface = 0
+        var sampledDays = 0
+        var peakDays: [Date] = []
+        for day in days(from: "2027-06-01", to: "2027-08-30") {
+            let (events, parallel, drive) = allSurfaceActiveIDs(at: day)
+            XCTAssertLessThanOrEqual(parallel.count, 1, "more than 1 Parallel Board active on \(day): \(parallel)")
+            XCTAssertLessThanOrEqual(drive.count, 1, "more than 1 Kibble Drive active on \(day): \(drive)")
+            let total = events.intersection(newBatchEventIDs).count + parallel.count + drive.count
+            XCTAssertLessThanOrEqual(total, 4, "all-surface total above the construction ceiling on \(day)")
+            maxAllSurface = max(maxAllSurface, total)
+            if total == 3 { peakDays.append(day) }
+            sampledDays += 1
+        }
+        XCTAssertEqual(sampledDays, 90)
+        XCTAssertEqual(maxAllSurface, 3, "this calendar's all-surface peak is 3 (spec §2.7); a different " +
+                       "value means a window was re-dated")
+        let expectedPeakDays = [
+            "2027-06-18", "2027-06-19", "2027-06-20",
+            "2027-07-09", "2027-07-10",
+            "2027-07-16", "2027-07-17", "2027-07-18",
+            "2027-08-07", "2027-08-08", "2027-08-09",
+            "2027-08-13", "2027-08-14", "2027-08-15",
+        ].map(date)
+        XCTAssertEqual(peakDays, expectedPeakDays, "the 3-surface peak days listed in spec §2.7")
+    }
+
+    // MARK: §4.7
+
+    func testEveryNewIDHasItsCorrectReferenceTable() throws {
+        let founders = try XCTUnwrap(ProgressTrackRegistry.tracks["founders_circle_aug2026"])
+        let adoption = try XCTUnwrap(ProgressTrackRegistry.tracks["adoption_drive_aug2026"])
+        let secondChances = try XCTUnwrap(ProgressTrackRegistry.tracks["second_chances_20260911"])
+        for id in newSeasonIDs {
+            let table = try XCTUnwrap(ProgressTrackRegistry.tracks[id], "\(id) is missing its table")
+            XCTAssertEqual(table, founders, "\(id) must use Founders' Circle's table")
+        }
+        for id in newWeeklyIDs {
+            let table = try XCTUnwrap(ProgressTrackRegistry.tracks[id], "\(id) is missing its table")
+            XCTAssertEqual(table, adoption, "\(id) must use Adoption Drive's table")
+        }
+        for id in newSecondChancesIDs {
+            let table = try XCTUnwrap(ProgressTrackRegistry.tracks[id], "\(id) is missing its table")
+            XCTAssertEqual(table, secondChances, "\(id) must use second_chances_20260911's table")
+        }
+        XCTAssertEqual(newSeasonIDs.count + newWeeklyIDs.count, 16)
+        XCTAssertEqual(newSecondChancesIDs.count, 3)
+    }
+
+    // MARK: §4.8
+
+    /// Registry shape after batch 4 — the only exact-set pin across the three
+    /// registries (spec §3 pin table). The next calendar rewrites this as
+    /// subset checks.
+    func testRegistrySizesHaveNoDuplicatesAndExactlyExistingPlusBatchFour() {
+        let eventIDs = EventRegistry.allEvents.map(\.id)
+        let parallelIDs = ParallelBoardEventRegistry.allEvents.map(\.id)
+        let driveIDs = KibbleDriveRegistry.allEvents.map(\.id)
+
+        XCTAssertEqual(eventIDs.count, 68)
+        XCTAssertEqual(parallelIDs.count, 12)
+        XCTAssertEqual(driveIDs.count, 13)
+        XCTAssertEqual(Set(eventIDs).count, eventIDs.count, "duplicate ID in EventRegistry.allEvents")
+        XCTAssertEqual(Set(parallelIDs).count, parallelIDs.count, "duplicate ID in ParallelBoardEventRegistry")
+        XCTAssertEqual(Set(driveIDs).count, driveIDs.count, "duplicate ID in KibbleDriveRegistry")
+
+        XCTAssertEqual(existingEventIDs.count, 52)
+        XCTAssertEqual(existingSecondChancesIDs.count, 9)
+        XCTAssertEqual(existingKibbleDriveIDs.count, 10)
+        XCTAssertTrue(existingEventIDs.isSubset(of: Set(eventIDs)),
+                      "missing existing events: \(existingEventIDs.subtracting(eventIDs))")
+        XCTAssertTrue(existingSecondChancesIDs.isSubset(of: Set(parallelIDs)),
+                      "missing existing Parallel Board windows: \(existingSecondChancesIDs.subtracting(parallelIDs))")
+        XCTAssertTrue(existingKibbleDriveIDs.isSubset(of: Set(driveIDs)),
+                      "missing existing Drive windows: \(existingKibbleDriveIDs.subtracting(driveIDs))")
+
+        XCTAssertEqual(Set(eventIDs), existingEventIDs.union(newBatchEventIDs))
+        XCTAssertEqual(Set(parallelIDs), existingSecondChancesIDs.union(newSecondChancesIDs))
+        XCTAssertEqual(Set(driveIDs), existingKibbleDriveIDs.union(newKibbleDriveIDs))
+    }
+
+    // MARK: §4.9
+
+    /// Exact active set across all four layers on the spec's representative
+    /// days inside the 90. Whole EventRegistry, not just batch 4, so a stray
+    /// legacy window would also show up.
+    func testRepresentativeSpotChecksReturnTheExactActiveSetAcrossAllSurfaces() {
+        let expected: [(String, Set<String>)] = [
+            // seam day: S10 only; weekly, Parallel Board and Drive all off
+            ("2027-06-01", ["sanctuary_circle_s10_20270601"]),
+            // Parallel Board inside a weekly off-period
+            ("2027-06-08", ["sanctuary_circle_s10_20270601", "second_chances_20270608"]),
+            // S10 + weekly #3 + Drive
+            ("2027-06-18", ["sanctuary_circle_s10_20270601", "playtime_rush_20270618", "kibble_drive_20270618"]),
+            // season handoff, no weekly
+            ("2027-07-01", ["sanctuary_circle_s11_20270701"]),
+            // S11 + weekly #6 + Second Chances
+            ("2027-07-09", ["sanctuary_circle_s11_20270701", "rescue_relay_20270709", "second_chances_20270708"]),
+            // straddle boundary: S12 + weekly #9
+            ("2027-07-31", ["sanctuary_circle_s12_20270731", "playtime_rush_20270730"]),
+            // last day of the 90: S12 + weekly #13
+            ("2027-08-29", ["sanctuary_circle_s12_20270731", "playtime_rush_20270827"]),
+        ]
+        for (iso, want) in expected {
+            let (events, parallel, drive) = allSurfaceActiveIDs(at: date(iso))
+            XCTAssertEqual(events.union(parallel).union(drive), want, "active set on \(iso)")
+            XCTAssertEqual(events.count + parallel.count + drive.count, want.count,
+                           "no surface reported a duplicate on \(iso)")
+        }
+
+        // Overrun day, outside the 90: intersect with batch-4 IDs only (spec
+        // §3), since Calendar 5 will add a season on 08-30.
+        let batchIDs = newBatchEventIDs.union(newSecondChancesIDs).union(newKibbleDriveIDs)
+        let (events, parallel, drive) = allSurfaceActiveIDs(at: date("2027-08-30"))
+        XCTAssertEqual(events.union(parallel).union(drive).intersection(batchIDs), ["playtime_rush_20270827"])
+    }
+}
+
 /// Spec_Phase7_Calendar2.md §3.2 — the second calendar's weekly track, month
 /// 1 (December, instances 1-4). Static authored data queried at synthetic,
 /// injected dates only — never the wall clock — with every day-count
