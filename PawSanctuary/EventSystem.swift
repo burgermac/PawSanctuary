@@ -1150,6 +1150,70 @@ enum EventRegistry {
                 Color(red: 0.68, green: 0.90, blue: 0.82),
             ]
         ),
+        // Phase 7 fourth calendar (Spec_Phase7_Calendar4.md §2.4/§3 task 4.4)
+        // — weekly track, month 3 (August, instances 10-13). Cadence and
+        // alternation continue from playtime_rush_20270730 above. Instances
+        // 10-12 sit inside S12. Instance 13 (playtime_rush_20270827) ends
+        // 08-31, one day after S12 ends 08-30 and past the batch's end, as
+        // the cadence dictates. Cosmetics copied verbatim; milestone tables
+        // are verbatim Adoption Drive copies (ProgressTrackRegistry.tracks),
+        // re-keyed per window. Additive only.
+        EventDefinition(
+            id: "rescue_relay_20270806",
+            name: "Rescue Relay",
+            tagline: "Team up to rescue as many animals as you can this week!",
+            startDate: date("2027-08-06"),
+            endDate:   date("2027-08-10"),
+            milestones: [],
+            icon: "figure.run",
+            accentColor: Color(red: 0.80, green: 0.35, blue: 0.20),
+            gradientColors: [
+                Color(red: 1.00, green: 0.92, blue: 0.85),
+                Color(red: 0.97, green: 0.78, blue: 0.65),
+            ]
+        ),
+        EventDefinition(
+            id: "playtime_rush_20270813",
+            name: "Playtime Rush",
+            tagline: "Play it up — fulfil orders for bonus rewards this week!",
+            startDate: date("2027-08-13"),
+            endDate:   date("2027-08-17"),
+            milestones: [],
+            icon: "star.circle.fill",
+            accentColor: Color(red: 0.15, green: 0.55, blue: 0.45),
+            gradientColors: [
+                Color(red: 0.85, green: 0.97, blue: 0.93),
+                Color(red: 0.68, green: 0.90, blue: 0.82),
+            ]
+        ),
+        EventDefinition(
+            id: "rescue_relay_20270820",
+            name: "Rescue Relay",
+            tagline: "Team up to rescue as many animals as you can this week!",
+            startDate: date("2027-08-20"),
+            endDate:   date("2027-08-24"),
+            milestones: [],
+            icon: "figure.run",
+            accentColor: Color(red: 0.80, green: 0.35, blue: 0.20),
+            gradientColors: [
+                Color(red: 1.00, green: 0.92, blue: 0.85),
+                Color(red: 0.97, green: 0.78, blue: 0.65),
+            ]
+        ),
+        EventDefinition(
+            id: "playtime_rush_20270827",
+            name: "Playtime Rush",
+            tagline: "Play it up — fulfil orders for bonus rewards this week!",
+            startDate: date("2027-08-27"),
+            endDate:   date("2027-08-31"),
+            milestones: [],
+            icon: "star.circle.fill",
+            accentColor: Color(red: 0.15, green: 0.55, blue: 0.45),
+            gradientColors: [
+                Color(red: 0.85, green: 0.97, blue: 0.93),
+                Color(red: 0.68, green: 0.90, blue: 0.82),
+            ]
+        ),
     ]
 
     static var currentEvent: EventDefinition? {

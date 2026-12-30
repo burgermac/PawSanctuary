@@ -852,11 +852,12 @@ final class FullCalendarRegressionTests: XCTestCase {
     /// events = 43; §3.3: +5 April weekly events = 48; §3.4: +4 May weekly
     /// events = 52, the batch's final EventRegistry total). Fourth calendar
     /// (Spec_Phase7_Calendar4.md §4.1: +3 seasons = 55; §4.2: +4 June weekly
-    /// events = 59; §4.3: +5 July weekly events = 64). Bump this in the same
-    /// commit that adds entries.
+    /// events = 59; §4.3: +5 July weekly events = 64; §4.4: +4 August weekly
+    /// events = 68, the batch's final EventRegistry total). Bump this in the
+    /// same commit that adds entries.
     func testRegistryHasExpectedRunningTotalOfUniqueEventIDsNoDuplicates() {
         let allIDs = EventRegistry.allEvents.map(\.id)
-        XCTAssertEqual(allIDs.count, 64)
+        XCTAssertEqual(allIDs.count, 68)
         XCTAssertEqual(Set(allIDs).count, allIDs.count, "duplicate event ID(s) found in EventRegistry.allEvents")
     }
 }
@@ -2298,6 +2299,182 @@ final class WeeklyEvents4Month2Tests: XCTestCase {
             let table = try XCTUnwrap(ProgressTrackRegistry.tracks[id], "\(id) is missing its table")
             XCTAssertEqual(table, reference, "\(id)'s table must exactly match Adoption Drive's")
         }
+    }
+}
+
+/// Spec_Phase7_Calendar4.md §3 task 4.4 — the fourth calendar's weekly
+/// track, month 3 (August, instances 10-13), plus the capstone over all 13.
+/// Static authored data queried at synthetic, injected dates only — never
+/// the wall clock — with every day-count Calendar pinned to UTC.
+@MainActor
+final class WeeklyEvents4Month3Tests: XCTestCase {
+
+    /// In calendar order: instances 10-13 (spec §2.4).
+    private let weeklyIDs = [
+        "rescue_relay_20270806",
+        "playtime_rush_20270813",
+        "rescue_relay_20270820",
+        "playtime_rush_20270827",
+    ]
+    /// All 13 weekly events of the fourth calendar, in calendar order.
+    private let allWeeklyIDs = [
+        "playtime_rush_20270604", "rescue_relay_20270611", "playtime_rush_20270618",
+        "rescue_relay_20270625", "playtime_rush_20270702", "rescue_relay_20270709",
+        "playtime_rush_20270716", "rescue_relay_20270723", "playtime_rush_20270730",
+        "rescue_relay_20270806", "playtime_rush_20270813", "rescue_relay_20270820",
+        "playtime_rush_20270827",
+    ]
+    private let s10 = "sanctuary_circle_s10_20270601"
+    private let s11 = "sanctuary_circle_s11_20270701"
+    private let s12 = "sanctuary_circle_s12_20270731"
+    private var batchSeasonIDs: Set<String> { [s10, s11, s12] }
+    private var allSeasonIDs: Set<String> {
+        batchSeasonIDs.union(["sanctuary_circle_s9_20270502"])
+    }
+
+    /// No force-unwrap (project convention): a malformed literal yields
+    /// `.distantPast`, which matches no window and fails the assertion.
+    private func date(_ iso: String) -> Date {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withFullDate]
+        return f.date(from: iso) ?? .distantPast
+    }
+
+    private var utcCalendar: Calendar {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = .gmt
+        return c
+    }
+
+    private func event(_ id: String) throws -> EventDefinition {
+        try XCTUnwrap(EventRegistry.allEvents.first(where: { $0.id == id }), "missing event \(id)")
+    }
+
+    private func days(from a: Date, to b: Date) -> Int? {
+        utcCalendar.dateComponents([.day], from: a, to: b).day
+    }
+
+    private func active(at d: Date) -> Set<String> {
+        Set(EventScheduler(events: EventRegistry.allEvents).activeEvents(at: d))
+    }
+
+    func testAllFourExistWithTheSpecifiedDatesAndNames() throws {
+        let expected: [(String, String, String, String)] = [
+            ("rescue_relay_20270806",  "Rescue Relay",  "2027-08-06", "2027-08-10"),
+            ("playtime_rush_20270813", "Playtime Rush", "2027-08-13", "2027-08-17"),
+            ("rescue_relay_20270820",  "Rescue Relay",  "2027-08-20", "2027-08-24"),
+            ("playtime_rush_20270827", "Playtime Rush", "2027-08-27", "2027-08-31"),
+        ]
+        for (id, name, start, end) in expected {
+            let e = try event(id)
+            XCTAssertEqual(e.name, name, "\(id) name")
+            XCTAssertEqual(e.startDate, date(start), "\(id) start")
+            XCTAssertEqual(e.endDate, date(end), "\(id) end")
+        }
+    }
+
+    func testEachIsFourDaysLong() throws {
+        for id in weeklyIDs {
+            let e = try event(id)
+            XCTAssertEqual(days(from: e.startDate, to: e.endDate), 4, "\(id) must be 4 days")
+        }
+    }
+
+    func testEachIsFollowedByAThreeDayGapToTheNext() throws {
+        for (a, b) in zip(weeklyIDs, weeklyIDs.dropFirst()) {
+            XCTAssertEqual(days(from: try event(a).endDate, to: try event(b).startDate), 3, "\(a) -> \(b)")
+        }
+    }
+
+    /// Month 2 -> month 3 seam: playtime_rush_20270730 ends 08-03, instance
+    /// 10 starts 08-06 (3 days), and the flavor alternates.
+    func testMonthTwoToMonthThreeSeamIsThreeDaysAndAlternates() throws {
+        let last = try event("playtime_rush_20270730")
+        let first = try event(weeklyIDs[0])
+        XCTAssertEqual(last.endDate, date("2027-08-03"))
+        XCTAssertEqual(days(from: last.endDate, to: first.startDate), 3)
+        var names = [last.name]
+        for id in weeklyIDs { names.append(try event(id).name) }
+        XCTAssertEqual(names, ["Playtime Rush", "Rescue Relay", "Playtime Rush",
+                               "Rescue Relay", "Playtime Rush"])
+    }
+
+    func testNoTwoOfTheFourOverlap() throws {
+        let events = try weeklyIDs.map { try event($0) }
+        for i in events.indices {
+            for j in events.indices where j > i {
+                let a = events[i], b = events[j]
+                XCTAssertFalse(a.startDate < b.endDate && b.startDate < a.endDate, "\(a.id) overlaps \(b.id)")
+            }
+        }
+    }
+
+    func testInstancesTenToTwelveLieInsideSeasonTwelveOnly() throws {
+        let season = try event(s12)
+        for id in weeklyIDs.dropLast() {
+            let e = try event(id)
+            XCTAssertGreaterThanOrEqual(e.startDate, season.startDate, id)
+            XCTAssertLessThanOrEqual(e.endDate, season.endDate, id)
+            var day = e.startDate
+            var sampled = 0
+            while day < e.endDate {
+                let a = active(at: day)
+                XCTAssertTrue(a.contains(id), "\(id) at \(day)")
+                XCTAssertEqual(a.intersection(allSeasonIDs), [s12], "\(id) at \(day)")
+                sampled += 1
+                day = try XCTUnwrap(utcCalendar.date(byAdding: .day, value: 1, to: day))
+            }
+            XCTAssertEqual(sampled, 4, id)
+        }
+    }
+
+    /// Instance 13 ends one day after S12 and the batch (spec §2.4). On
+    /// 08-30 and later the active set is intersected with batch-4 IDs, since
+    /// Calendar 5 will add a season there (spec §3).
+    func testInstanceThirteenOverrunsSeasonTwelveByExactlyOneDay() throws {
+        let last = "playtime_rush_20270827"
+        let e = try event(last)
+        let season = try event(s12)
+        XCTAssertEqual(days(from: season.endDate, to: e.endDate), 1)
+        XCTAssertEqual(e.endDate, date("2027-08-31"))
+
+        for d in ["2027-08-27", "2027-08-28", "2027-08-29"] {
+            let a = active(at: date(d))
+            XCTAssertTrue(a.contains(last), d)
+            XCTAssertEqual(a.intersection(allSeasonIDs), [s12], d)
+        }
+
+        let batchIDs = batchSeasonIDs.union(allWeeklyIDs)
+        XCTAssertEqual(active(at: date("2027-08-30")).intersection(batchIDs), [last])
+        XCTAssertFalse(active(at: date("2027-08-31")).contains(last))
+    }
+
+    func testEachMilestoneTableIsAVerbatimCopyOfAdoptionDrives() throws {
+        let reference = try XCTUnwrap(ProgressTrackRegistry.tracks["adoption_drive_aug2026"])
+        XCTAssertEqual(reference.count, 3)
+        for id in weeklyIDs {
+            let table = try XCTUnwrap(ProgressTrackRegistry.tracks[id], "\(id) is missing its table")
+            XCTAssertEqual(table, reference, "\(id)'s table must exactly match Adoption Drive's")
+        }
+    }
+
+    /// Capstone over the whole weekly track of the fourth calendar.
+    func testAllThirteenWeeklyEventsFormOneAlternatingCadence() throws {
+        XCTAssertEqual(allWeeklyIDs.count, 13)
+        for id in allWeeklyIDs {
+            XCTAssertEqual(EventRegistry.allEvents.filter { $0.id == id }.count, 1, "\(id) must exist exactly once")
+            XCTAssertNotNil(ProgressTrackRegistry.tracks[id], "\(id) is missing its table")
+        }
+        let events = try allWeeklyIDs.map { try event($0) }
+        for (i, e) in events.enumerated() {
+            XCTAssertEqual(e.name, i.isMultiple(of: 2) ? "Playtime Rush" : "Rescue Relay", e.id)
+            XCTAssertEqual(days(from: e.startDate, to: e.endDate), 4, e.id)
+        }
+        for (a, b) in zip(events, events.dropFirst()) {
+            XCTAssertEqual(days(from: a.endDate, to: b.startDate), 3, "\(a.id) -> \(b.id)")
+        }
+        XCTAssertEqual(events.first?.startDate, date("2027-06-04"))
+        XCTAssertEqual(events.last?.endDate, date("2027-08-31"))
     }
 }
 
