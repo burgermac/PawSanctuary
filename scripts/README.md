@@ -8,6 +8,7 @@ Standalone Swift scripts. Run with `swift scripts/<name>.swift` — no build ste
 | `generate_icon.swift` | Renders the app icon PNG. |
 | `generate_launch_logo.swift` | Renders the launch-screen logo PNG. |
 | `seed_kibble_drive.sh` | Seeds or restores the Kibble Drive in a Simulator save, for the §6h acceptance checklist. Bash, not Swift: `scripts/seed_kibble_drive.sh 300 true`, `--restore` to undo. See its header. |
+| `eventcatalog.swift` | Writes, checks, signs and verifies the downloadable event file (`Spec_RemoteEventData.md` §8, task 7.2.7). `export` and `validate` run the app's own code through the test target (Xcode and a Simulator, a few minutes). Usage in its header. |
 
 ---
 
