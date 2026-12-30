@@ -45,14 +45,14 @@ private actor FakeStore: PlayStatsStore {
 @MainActor
 final class PlayStatsSenderTests: XCTestCase {
 
-    private var defaults: UserDefaults!
-    private let suite = "PlayStatsSenderTests"
-
-    override func setUp() {
-        super.setUp()
-        defaults = UserDefaults(suiteName: suite)
+    /// Emptied on first use. XCTest makes a new instance for every test, so no
+    /// test sees another's references. (Not in `setUp`, which isn't main-actor.)
+    private lazy var defaults: UserDefaults = {
+        let suite = "PlayStatsSenderTests"
+        let defaults = UserDefaults(suiteName: suite) ?? .standard
         defaults.removePersistentDomain(forName: suite)
-    }
+        return defaults
+    }()
 
     private func sender(_ store: FakeStore, enabled: Bool = true) -> PlayStatsSender {
         PlayStatsSender(store: store, isEnabled: enabled, defaults: defaults)
