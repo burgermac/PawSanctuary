@@ -1,6 +1,6 @@
 # PawSanctuary — Project State (maintained by the project-manager agent)
 
-Last updated: 2026-12-30, morning (scheduled PM run: nothing merged; #192 and #193 open; no autonomous work unblocked). Earlier dates are in the run log.
+Last updated: 2026-12-31, morning (scheduled PM run: Calendar 4 and the switched-off play stats code are merged; nothing autonomous is unblocked). Earlier dates are in the run log.
 
 ## Autonomy settings (owner edits these)
 
@@ -76,6 +76,15 @@ Found by the workers, not yet acted on (each is a candidate code-health or follo
 - **[SETTLED 22 Nov] Debug reset keeps the card album:** album Task 2 kept this on purpose and pinned it (`AlbumGrandPrizeTests.testTheDebugResetKeepsTheAlbumAndTheClaim`): a debug reset must not let the grand prize pay twice. No action.
 - **Flaky main run (19 Nov):** one failed push run on #125's merge, not repeated since; every main push run on 22–23 Nov succeeded (two were cancelled by the concurrency group, not failures). Keep watching.
 - Stale citations in `Feature_Parity_Audit.md` (album rows) and Calendar 2/4 specs (schema v44/v45; code is **v46**, `GameStore.swift:401`). Low value; PR #147 notes the Calendar 4 one.
+
+## Where the project stands (verified 2026-12-31, morning)
+
+- `origin/main` = `6d68cac`, schema **v50**, no open code PRs. GitHub tests on that commit: **1510 tests, 2 skipped by design, 0 failures** (run 52893019420). Four runs for the earlier merges show "cancelled" (replaced by the next merge), not failed.
+- The owner merged #194–#198 (30 Dec) and #199 (31 Dec 03:20 UTC). **Calendar 4 is in the game** (content to 2027-08-30). #198 fixed the doubled plural on merge quests and recorded the Medium Kibble Drive claim as passed. #199 added "Send my play stats", **switched off** (`PlayStatsDelivery.isEnabled = false`).
+- #199's own description lists one known bug to fix **before sending is switched on**: leaving the screen during a delete and sending again can lose the new report's reference. The owner chose to leave it for now. Its screens were not seen and live sending was never tested.
+- Graphify did not review #194–#199 (free monthly limit reached; resets 1 Jan). No independent review of those diffs.
+- Main project folder fast-forwarded to `6d68cac`. `PM_HANDOFF.md` (untracked) is the stale 11 Nov handoff note, left alone. The git stash from 29 Nov (play stats files) is now redundant; not dropped.
+- Calendar 5 (after 2027-08-30) is not specced. Not needed before about August 2027; it could ship as a downloadable event file once 7.2.6–7.2.8 are done.
 
 ## Where the project stands (verified 2026-12-30, evening)
 
@@ -282,6 +291,8 @@ Found by the workers, not yet acted on (each is a candidate code-health or follo
 
 ## Queue — autonomous (PM picks from the top)
 
+**31 Dec:** Calendar 4 merged. No autonomous build item is open. Next candidates all wait on the owner: 7.2.6 (t59), real ads (t04), fifteen tiers (t51, t52), the play stats switch-on (t63).
+
 **30 Dec, evening:** Calendar 4 (R-C) built: #194, #195, #196, owner merges. No other autonomous build item is open.
 
 **14 Dec:** unchanged. No autonomous build item is open.
@@ -386,6 +397,14 @@ _Mirrored in the owner's pinned **PawSanctuary To-Do** page: https://claude.ai/a
 - **Q28 — cards stage 4 allowance: ANSWERED 25 Nov 2026 (owner): accept 320.** `specs/Spec_CardsAndChests.md` §4 and §7 now say 320 (100 + 100 + 120 for the crate), inside the 280–360 window and level with the reference's ~320. No price or code changed; #170's test already asserts 320. The sizing table for stage 5 can proceed on that figure.
 
 ## Decisions waiting on the owner
+
+**31 Dec: current open list. This replaces the older dated notes below as the place to look.** t58 is done and Q14 is closed (all of Calendar 4 is merged, so there is nothing left for it to cover).
+
+1. **Q16, add the newer specs to CLAUDE.md and fix its stale lines?** (a) yes, one docs PR; (b) no. **Recommend (a).** (t34)
+2. **Q10, event-ends-soon reminder.** A+ (weekly event and season, never at night), A (weekly only) or B (every kind). **Recommend A+.** (t19)
+3. **Q11, merge-animation feel.** (a) keep the defaults; (b) change values. **Recommend (a).** (t11)
+4. **Q13, notice when a Kibble Drive ends with rewards uncollected?** (a) stay silent; (b) notice at next launch. **Recommend (a).** (t13)
+5. **Q30, rare loss of saved event progress once downloads exist.** (a) leave, revisit before 7.2.8; (b) second save slot now. **Recommend (a).** (t68)
 
 **30 Dec: decision 1 of the 16 Dec list (t58) ANSWERED.** The owner replied, verbatim, "Build 4.4 to 4.6" (live chat, relayed to the PM by the coordinating session). Calendar 4 §4.4, §4.5 and §4.6 are to be built, one PR each. This does **not** answer Q14: the PM merges nothing, the owner merges. Decisions 2 to 7 below stay open.
 
@@ -549,3 +568,4 @@ Default the PM will use unless you object: calendar batch 2 reuses the existing 
 - 2026-12-30 — Scheduled PM run (owner absent). No new owner ticks. `main` = `34b155c`; #192 (`3959c4c`) merge state CLEAN, tests green, no review comments since 12 Dec; not merged (auto-merge off), nor is #193. Re-run attempt 6 of `main`'s tests also ended red; no test has failed there (see 28 and 29 Dec), not re-run again. #193's 29 Dec check got no GitHub runner (its annotation says so); this commit starts a new one. Nothing autonomous is unblocked: 7.2.6 waits on t59, Calendar 4 §4.4 on t58, the Drive screen check on the Drive that opens Fri 1 Jan (t74). No worker started, Simulator not used, no tests run locally. The 16 Dec decisions list is unchanged.
 - 2026-12-30 (later) — Owner answered t58: "Build 4.4 to 4.6" (relayed by the coordinating session). Q14 not answered, so no merges. Build starting, one worker per task, stacked: 4.4, then 4.5, then 4.6.
 - 2026-12-30 (evening) — Calendar 4 §4.4 to §4.6 built, one worker each: **#194**, **#195**, **#196**. Stack merged with `main` (`316ff3e`): 1489 tests, 2 skipped, 0 failures. PM merged nothing (Q14 unanswered). Decisions 2 to 7 of the 16 Dec list stay open. To-Do: t58 and t76 ticked, one merge item added.
+- 2026-12-31 — Scheduled PM run (due 08:00, ran about 10:30; owner absent). Reconciled: owner merged #194–#199; `main` `6d68cac` green (1510/0, 2 skipped). Marked Calendar 4 spec and revision plan row 7.2 as merged. To-Do: merge item (t77), the June–August auto-merge question (t29) and the optional Drive check (t74) ticked; play stats item (t63) rewritten; notes PR added. Revision Tracker already matched. No worker started, Simulator not used, no tests run locally, no code change.

@@ -1,6 +1,6 @@
 # PawSanctuary — Phase 7: the fourth 90-day calendar (2027-06-01 → 2027-08-30)
 
-**Status: Implementation complete — all of §4.1–§4.6 done (30 Dec 2026); the PRs for §4.4 (#194), §4.5 (#195) and §4.6 are not yet merged to `main`.** Written 12 Nov 2026 from a read of `main` at `c0ef746` (Calendar 3 fully merged; its last two tasks landed as PR #89 `cal3/3-5-board-and-drive` and PR #90 `cal3/3-6-regression-tests`).
+**Status: Implemented — all of §4.1–§4.6 merged to `main` (30 Dec 2026; §4.4 #194, §4.5 #195, §4.6 #196).** Written 12 Nov 2026 from a read of `main` at `c0ef746` (Calendar 3 fully merged; its last two tasks landed as PR #89 `cal3/3-5-board-and-drive` and PR #90 `cal3/3-6-regression-tests`).
 
 **§4.1 — continuous track:** `sanctuary_circle_s10_20270601`, `sanctuary_circle_s11_20270701`, `sanctuary_circle_s12_20270731` added to `EventRegistry.allEvents` (after `rescue_relay_20270528`), plus their `ProgressTrackRegistry.tracks` entries (verbatim Founders' Circle tables, after the S9 key). Running-total pin 52 → 55; Calendar 3's §4.8 `EventRegistry` half converted to subset assertions (Parallel Board / Drive halves untouched until §4.5). 7 new tests (`SanctuaryCircleSeasons4Tests`, UTC-pinned). Full suite green (859 tests). No schema change (still v44). Line refs checked against `main` at `7bf2bad`: all §4.1 anchors matched except the Calendar 3 §4.8 exact-set line, which was at `EventSystemTests.swift:1833`, not `:1835`.
 
@@ -367,7 +367,7 @@ Calendar 1's, 2's and 3's tests stay green unchanged, apart from the pins listed
 - [x] Every pin in §3's table updated in the same commit that changes the count
 - [x] No production code changed outside the three registries, their doc comments and `ProgressTrackRegistry.tracks`; no schema change (by this batch; the schema is v50, not v44)
 - [x] Full suite green
-- [ ] **Merged to `main` before 2027-05-15**
+- [x] **Merged to `main` before 2027-05-15** (30 Dec 2026)
 
 ---
 
