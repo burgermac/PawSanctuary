@@ -118,7 +118,9 @@ Considered and **not** done: (a) per-test unique `mainFileURL` injection — doe
 - [ ] When ready for final audio assets, replace `AudioServicesPlaySystemSound(XXXX)` calls in `SoundManager.swift` with `AVAudioPlayer` instances pointed at the real asset files.
 
 ### App Store submission blockers (not code)
-- [ ] Privacy policy URL
+- [ ] Privacy policy URL (text is written: host `docs/privacy/privacy-policy.md`)
+- [ ] Set the public contact email (`PrivacyContact.email`) and work through `docs/privacy/app-store-privacy-answers.md`
+- [ ] Switch on "Send my play stats": `docs/privacy/cloudkit-setup.md` (needs the paid developer membership)
 - [ ] Terms of service URL
 - [ ] AI-generated content disclosure (Guideline 2.1)
 - [ ] Age rating declaration

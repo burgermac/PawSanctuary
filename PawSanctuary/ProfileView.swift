@@ -66,6 +66,8 @@ struct ProfileView: View {
                     .fill(Color(red: 0.6, green: 0.2, blue: 0.8).opacity(0.10)))
             }
 
+            privacyLinks
+
             #if DEBUG
             playtestMetricsPanel
             // Nothing sells a Kibble Crate until cards stage 4, so this is the only
@@ -77,6 +79,46 @@ struct ProfileView: View {
             Spacer(minLength: 0)
         }
         .padding()
+    }
+
+    // MARK: Privacy and play stats
+
+    private var privacyLinks: some View {
+        VStack(spacing: 0) {
+            NavigationLink {
+                SendPlayStatsView(report: viewModel.makePlayStatsReport().text)
+            } label: {
+                linkRow(icon: "paperplane.fill", label: "Send my play stats")
+            }
+            divider
+            NavigationLink {
+                PrivacyPolicyView()
+            } label: {
+                linkRow(icon: "hand.raised.fill", label: "Privacy policy")
+            }
+        }
+        .buttonStyle(.plain)
+        .background(RoundedRectangle(cornerRadius: 14)
+            .fill(Color(red: 0.97, green: 0.97, blue: 0.95)))
+    }
+
+    private func linkRow(icon: String, label: String) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: icon)
+                .font(.system(size: 16))
+                .foregroundColor(Color(red: 0.30, green: 0.55, blue: 0.75))
+                .frame(width: 22)
+            Text(label)
+                .font(.system(size: 14, weight: .medium))
+                .foregroundColor(Color(red: 0.20, green: 0.20, blue: 0.20))
+            Spacer()
+            Image(systemName: "chevron.right")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundColor(.secondary)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 13)
+        .contentShape(Rectangle())
     }
 
     #if DEBUG

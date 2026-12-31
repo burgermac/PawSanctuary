@@ -11,11 +11,11 @@
 //  catch a model that describes the code correctly and players incorrectly.
 //  This is what closes that gap: real counters, from real play.
 //
-//  **Local only. Nothing is transmitted.** These are plain integers on the save
-//  file, read back through a debug panel. No network, no identifiers, no
-//  third-party SDK — so no `PrivacyInfo.xcprivacy` change is required. If this
-//  ever grows a reporting backend, that decision needs making explicitly and the
-//  privacy manifest revisiting with it.
+//  **Never transmitted automatically.** These are plain integers on the save
+//  file. No network, no identifiers, no third-party SDK. Since 25 Nov 2026 a
+//  player may choose to send a summary themselves (`PlayStatsReport`, shown in
+//  full before sending), and that is declared in `PrivacyInfo.xcprivacy` and
+//  `PrivacyPolicy`. Anything new that leaves the device needs those updated.
 //
 //  Recording is **always on**, including release builds, so a TestFlight
 //  playtest collects data without a special build. Only the readout is

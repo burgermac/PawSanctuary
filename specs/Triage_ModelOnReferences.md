@@ -83,6 +83,8 @@ Gossip Harbor's level-5 live-ops layer was last measured in July on v3.94.5, eig
 
 Not copyable from the references; it is a product and privacy decision (the app ships a privacy manifest). Listed because rows 10, 11 and 17 depend on it.
 
+**Decided 25 Nov 2026 (owner): option B.** Nothing is sent automatically; a player may send a play stats report to the developer themselves (CloudKit). No automatic analytics, A/B tests or remote tuning of non-event numbers. Apple privacy compliance outranks data volume. See `docs/superpowers/specs/2026-11-25-share-play-stats-design.md`.
+
 ### 2.8 Measured 18 Nov 2026: Gossip Harbor 4.12.0, fresh profile
 
 About ten minutes at level 1 (100 energy, 2 coins, 0 gems), driven through the macOS app. Limits: one profile, one chain merged, screenshots can lag an action.
@@ -148,7 +150,7 @@ Tags: **observed** = on screen in the clip; **inferred** = follows from what is 
 2. **Row 2:** is a held-item fill, with a GO or Serve button on the order card, the target? **Yes, with the owner's rulings in §2.9** (D14).
 3. **Row 3:** is fifteen tiers wanted, given it means a Phase-2-scale retune and a migration? **Direction accepted ("fully modelled on the references"); needs its own spec, with the migration plan shown to the owner, before any code.**
 4. **Row 8:** Travel Town's light touch (portraits) or Gossip Harbor's story layer? **Open.**
-5. **Row 12:** what is the launch telemetry stance? **Open.**
+5. **Row 12:** what is the launch telemetry stance? **Decided 25 Nov 2026 (owner): option B.** Nothing is sent automatically; a player may send a play stats report to the developer themselves (CloudKit). No automatic analytics, A/B tests or remote tuning of non-event numbers. Apple privacy compliance outranks data volume. See `docs/superpowers/specs/2026-11-25-share-play-stats-design.md`.
 
 ## 4. Suggested order
 
