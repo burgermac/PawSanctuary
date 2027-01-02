@@ -72,7 +72,7 @@ Status key: **ready** (can start now) · **spec first** · **blocked** (names wh
 | Id | Task | Status |
 |---|---|---|
 | 7.1 | Spec: event dates, thresholds and reward tables in a remote JSON file with the built-in calendar as fallback; migration review because event ids key saved state | done (#114) |
-| 7.2 | Build | in progress: 7.2.1 to 7.2.5 merged, 7.2.7 in #192; 7.2.6 and 7.2.8 wait on hosting and a signing key |
+| 7.2 | Build | in progress: 7.2.1 to 7.2.5 and 7.2.7 merged; 7.2.6 and 7.2.8 wait on hosting and a signing key |
 | 7.3 | Re-measure Gossip Harbor 4.12.0 live-ops, then decide event cadence and the D5 cap | blocked on R7 |
 
 ### W8 — Cards and chests (rows 15, 16)
