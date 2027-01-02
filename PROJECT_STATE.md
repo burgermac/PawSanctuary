@@ -1,6 +1,6 @@
 # PawSanctuary — Project State (maintained by the project-manager agent)
 
-Last updated: 2026-12-31, morning (scheduled PM run: Calendar 4 and the switched-off play stats code are merged; nothing autonomous is unblocked). Earlier dates are in the run log.
+Last updated: 2027-01-01, evening (scheduled PM run: nothing merged; #200 open; nothing autonomous is unblocked). Earlier dates are in the run log.
 
 ## Autonomy settings (owner edits these)
 
@@ -76,6 +76,14 @@ Found by the workers, not yet acted on (each is a candidate code-health or follo
 - **[SETTLED 22 Nov] Debug reset keeps the card album:** album Task 2 kept this on purpose and pinned it (`AlbumGrandPrizeTests.testTheDebugResetKeepsTheAlbumAndTheClaim`): a debug reset must not let the grand prize pay twice. No action.
 - **Flaky main run (19 Nov):** one failed push run on #125's merge, not repeated since; every main push run on 22–23 Nov succeeded (two were cancelled by the concurrency group, not failures). Keep watching.
 - Stale citations in `Feature_Parity_Audit.md` (album rows) and Calendar 2/4 specs (schema v44/v45; code is **v46**, `GameStore.swift:401`). Low value; PR #147 notes the Calendar 4 one.
+
+## Where the project stands (verified 2027-01-01, evening)
+
+- `origin/main` = `6d68cac`, schema **v50**, last GitHub tests on it green (31 Dec). The only open PR is **#200** (project notes), not merged (auto-merge off). No new ticks on the To-Do page.
+- `main`'s tests had not run with a 2027 date. This entry is a new commit on #200, which runs the same code's tests with today's date; **read #200's check for the result** before relying on it.
+- Year boundary: read the weekly spotlight code (`QuestCoordinator.updateWeeklySpotlight`, the one place found by search that keys on a week number). No fault seen. Read, not run.
+- Two Simulators were booted (iPhone 17 Pro and "PawSanctuary Drive Check", apparently left from the 30 Dec check). Neither was used or shut down.
+- Open decisions: the 31 Dec list, unchanged.
 
 ## Where the project stands (verified 2026-12-31, morning)
 
@@ -569,3 +577,4 @@ Default the PM will use unless you object: calendar batch 2 reuses the existing 
 - 2026-12-30 (later) — Owner answered t58: "Build 4.4 to 4.6" (relayed by the coordinating session). Q14 not answered, so no merges. Build starting, one worker per task, stacked: 4.4, then 4.5, then 4.6.
 - 2026-12-30 (evening) — Calendar 4 §4.4 to §4.6 built, one worker each: **#194**, **#195**, **#196**. Stack merged with `main` (`316ff3e`): 1489 tests, 2 skipped, 0 failures. PM merged nothing (Q14 unanswered). Decisions 2 to 7 of the 16 Dec list stay open. To-Do: t58 and t76 ticked, one merge item added.
 - 2026-12-31 — Scheduled PM run (due 08:00, ran about 10:30; owner absent). Reconciled: owner merged #194–#199; `main` `6d68cac` green (1510/0, 2 skipped). Marked Calendar 4 spec and revision plan row 7.2 as merged. To-Do: merge item (t77), the June–August auto-merge question (t29) and the optional Drive check (t74) ticked; play stats item (t63) rewritten; notes PR added. Revision Tracker already matched. No worker started, Simulator not used, no tests run locally, no code change.
+- 2027-01-01 — Scheduled PM run (due 08:00, ran 18:06; owner absent). No new owner ticks. `main` = `6d68cac`; #200 open and green at the start. No autonomous build item; no worker started, Simulator not used, no tests run locally, nothing merged. This commit re-runs the tests with a 2027 date.
